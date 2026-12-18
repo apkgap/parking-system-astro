@@ -1,0 +1,397 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { wpGraphQL } from "../lib/graphql/client";
+import { HOME_CATALOG_QUERY, type HomeCatalogData } from "../graphql/catalog";
+
+const data = await wpGraphQL<HomeCatalogData>(HOME_CATALOG_QUERY);
+const pages = data.pages?.nodes ?? [];
+const homePage =
+	pages.find((p) => p.isFrontPage) ||
+	pages.find((p) =>
+		["home", "front-page", "index"].includes(p.slug.toLowerCase()),
+	) ||
+	null;
+const meta = homePage?.okpPageMeta;
+
+const tabParkingLabel = meta?.homeTabParking?.trim() || "จองที่จอดรถ";
+const tabCarrentLabel = meta?.homeTabCarrent?.trim() || "รถพร้อมคนขับ";
+const heroTitleLine1 = meta?.homeHeroTitle?.trim() || "ที่จอดรถ";
+const heroTitleLine2 = meta?.homeHeroTitleAccent?.trim() || "ใกล้สนามบิน";
+const heroSubtitle =
+	meta?.homeHeroSubtitle?.trim() ||
+	"เลือกช่องจอดใกล้สุวรรณภูมิ พร้อมกำหนดวันและเวลาจอดล่วงหน้า";
+const ctaPrimaryText = meta?.homeCtaPrimaryText?.trim() || "เริ่มจองที่จอด";
+const ctaPrimaryUrl = meta?.homeCtaPrimaryUrl?.trim() || "/carpark";
+const ctaSecondaryText = meta?.homeCtaSecondary?.trim() || "ดูวิธีจอง";
+const airportCode = meta?.homeAirportCode?.trim() || "BKK";
+const airportName = meta?.homeAirportName?.trim() || "สุวรรณภูมิ";
+const stepsTitle = meta?.homeStepsTitle?.trim() || "วิธีจองที่จอดรถ";
+const stepsList = [
+	{
+		num: "01",
+		title: meta?.homeStep1Title?.trim() || "กำหนดเวลา",
+		desc:
+			meta?.homeStep1Desc?.trim() ||
+			"เลือกสนามบิน เวลาเข้าและออก พร้อมจำนวนรถ",
+	},
+	{
+		num: "02",
+		title: meta?.homeStep2Title?.trim() || "เลือกช่องจอด",
+		desc:
+			meta?.homeStep2Desc?.trim() ||
+			"ดูผังหรือรายการช่องว่าง แล้วกรอกทะเบียนรถแต่ละคัน",
+	},
+	{
+		num: "03",
+		title: meta?.homeStep3Title?.trim() || "ระบุข้อมูลผู้จอง",
+		desc:
+			meta?.homeStep3Desc?.trim() ||
+			"เลือกบริการเสริมและกรอกข้อมูลติดต่อ",
+	},
+	{
+		num: "04",
+		title: meta?.homeStep4Title?.trim() || "ตรวจสอบการจอง",
+		desc:
+			meta?.homeStep4Desc?.trim() ||
+			"ตรวจช่องจอด ทะเบียน และยอดชำระก่อนยืนยัน",
+	},
+];
+const shuttleEyebrow = meta?.homeShuttleEyebrow?.trim() || "AIRPORT TRANSFER";
+const shuttleTitle = meta?.homeShuttleTitle?.trim() || "ลงเครื่องแล้วไปต่อ";
+const shuttleDesc =
+	meta?.homeShuttleDesc?.trim() ||
+	"นัดรถพร้อมคนขับให้มารับที่สนามบิน แล้วเดินทางต่อไปยังจุดหมายของคุณ";
+const shuttleCtaText = meta?.homeShuttleCtaText?.trim() || "ค้นหารถพร้อมคนขับ";
+const shuttleCtaUrl = meta?.homeShuttleCtaUrl?.trim() || "/carrent";
+
+const parkingSpacesCount = data.parkingSpaces?.nodes?.length ?? 0;
+const vehicleTypesCount = data.vehicleTypes?.nodes?.length ?? 0;
+const carLocationsCount = data.carLocations?.nodes?.length ?? 0;
+const rentalPackagesCount = data.rentalPackages?.nodes?.length ?? 0;
+---
+
+<BaseLayout title="OK Parking — ที่จอดรถใกล้สนามบิน และรถพร้อมคนขับ">
+	<div id="okp-page-home" class="okp-page okp-page--home">
+		<section
+			id="okp-home-hero"
+			class="okp-home-hero py-12 lg:pt-12 lg:pb-16"
+		>
+			<div
+				id="okp-home-hero-grid"
+				class="okp-home-hero__grid mx-auto box-content grid max-w-[1200px] grid-cols-1 items-center justify-between gap-10 px-4 md:px-6 lg:grid-cols-[minmax(0,440px)_minmax(0,672.8px)] lg:px-8"
+			>
+				<div id="okp-home-hero-copy" class="okp-home-hero__copy">
+					<div
+						id="okp-service-switch"
+						class="okp-service-switch inline-flex items-center gap-1 rounded-full bg-secondary p-[5px]"
+						role="tablist"
+						aria-label="เลือกบริการ"
+					>
+						<button
+							id="okp-switch-parking"
+							class="okp-service-switch__btn h-[42.8px] cursor-pointer rounded-full bg-foreground px-[18px] text-xs font-normal text-background transition-colors"
+							type="button"
+							role="tab"
+							aria-selected="true"
+						>
+							{tabParkingLabel}
+						</button>
+						<button
+							id="okp-switch-carrent"
+							class="okp-service-switch__btn h-[42.8px] cursor-pointer rounded-full bg-transparent px-[18px] text-xs font-normal text-foreground transition-colors"
+							type="button"
+							role="tab"
+							aria-selected="false"
+						>
+							{tabCarrentLabel}
+						</button>
+					</div>
+
+					<h1
+						id="okp-hero-heading"
+						class="okp-home-hero__title mt-5 mb-0 flex flex-col text-hero font-medium"
+					>
+						<span
+							id="okp-hero-line1"
+							class="okp-home-hero__line1 text-foreground"
+						>
+							{heroTitleLine1}
+						</span>
+						<span
+							id="okp-hero-line2"
+							class="okp-home-hero__line2 text-[var(--primary-text)]"
+						>
+							{heroTitleLine2}
+						</span>
+					</h1>
+
+					<p
+						id="okp-hero-subtitle"
+						class="okp-home-hero__subtitle mt-5 mb-0 max-w-[380px] text-xs font-normal text-muted-foreground"
+					>
+						{heroSubtitle}
+					</p>
+
+					<div
+						id="okp-hero-actions"
+						class="okp-home-hero__actions mt-9 flex flex-wrap items-center gap-5"
+					>
+						<a
+							id="okp-hero-cta"
+							class="okp-home-hero__cta inline-flex h-[56.4px] items-center justify-center gap-2 rounded-full bg-primary px-7 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95"
+							href={ctaPrimaryUrl}
+						>
+							<span
+								id="okp-hero-cta-text"
+								class="okp-home-hero__cta-text"
+							>
+								{ctaPrimaryText}
+							</span>
+							<span
+								id="okp-hero-cta-arrow"
+								class="okp-home-hero__cta-arrow"
+								aria-hidden="true"
+							>
+								→
+							</span>
+						</a>
+						<a
+							id="okp-hero-secondary"
+							class="okp-home-hero__secondary inline-flex items-center gap-1.5 text-xs font-normal text-foreground no-underline hover:text-[var(--primary-text)]"
+							href="#how-to-book"
+						>
+							<span
+								id="okp-hero-secondary-text"
+								class="okp-home-hero__secondary-text"
+							>
+								{ctaSecondaryText}
+							</span>
+							<span
+								id="okp-hero-secondary-arrow"
+								class="okp-home-hero__secondary-arrow"
+								aria-hidden="true"
+							>
+								↓
+							</span>
+						</a>
+					</div>
+				</div>
+
+				<div
+					id="okp-hero-media"
+					class="okp-home-hero__media relative h-[360px] w-full overflow-hidden rounded-[32px] lg:h-[570px]"
+				>
+					<img
+						id="okp-hero-image"
+						class="okp-home-hero__img block size-full object-cover"
+						src="/images/home-hero-parking.png"
+						alt="รถสีขาวในอาคารจอดรถ OK Parking"
+					/>
+					<div
+						id="okp-hero-caption"
+						class="okp-home-hero__figcaption absolute bottom-6 left-6 inline-flex h-[50.4px] items-center gap-3 rounded-[14px] bg-[#101010]/90 px-5 text-xs font-medium text-white backdrop-blur-xs"
+					>
+						<span
+							id="okp-hero-caption-icon"
+							class="okp-home-hero__caption-icon"
+							aria-hidden="true"
+						>
+							✈
+						</span>
+						<span
+							id="okp-hero-airport-code"
+							class="okp-home-hero__airport-code text-xs font-medium"
+						>
+							{airportCode}
+						</span>
+						<span
+							id="okp-hero-caption-divider"
+							class="okp-home-hero__caption-divider h-[22px] w-px bg-[#777777]"
+							aria-hidden="true"
+						></span>
+						<span
+							id="okp-hero-airport-name"
+							class="okp-home-hero__airport-name text-xs font-medium"
+						>
+							{airportName}
+						</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section id="how-to-book" class="okp-home-steps pt-2">
+			<div
+				id="okp-home-steps-inner"
+				class="okp-home-steps__inner mx-auto box-content max-w-[1200px] px-4 md:px-6 lg:px-8"
+			>
+				<div
+					id="okp-home-steps-divider"
+					class="okp-home-steps__divider h-px bg-border"
+				></div>
+				<h2
+					id="okp-home-steps-heading"
+					class="okp-home-steps__heading mt-[52px] mb-9 text-page-title font-medium text-foreground"
+				>
+					{stepsTitle}
+				</h2>
+				<div
+					id="okp-home-steps-grid"
+					class="okp-home-steps__grid grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4"
+				>
+					{stepsList.map((step, index) => (
+						<article id={`okp-step-card-${index + 1}`} class="okp-home-steps__item">
+							<span
+								id={`okp-step-num-${index + 1}`}
+								class="okp-home-steps__badge inline-flex size-[30px] items-center justify-center rounded-full bg-accent font-mono text-xs font-medium text-accent-foreground"
+							>
+								{step.num}
+							</span>
+							<h3
+								id={`okp-step-title-${index + 1}`}
+								class="okp-home-steps__title mt-2.5 mb-1.5 text-sm font-medium text-foreground"
+							>
+								{step.title}
+							</h3>
+							<p
+								id={`okp-step-desc-${index + 1}`}
+								class="okp-home-steps__desc m-0 text-xs font-normal text-muted-foreground"
+							>
+								{step.desc}
+							</p>
+						</article>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<section id="okp-home-transfer" class="okp-home-transfer mt-16">
+			<div
+				id="okp-home-transfer-inner"
+				class="okp-home-transfer__inner mx-auto box-content max-w-[1200px] px-4 md:px-6 lg:px-8"
+			>
+				<div
+					id="okp-home-transfer-card"
+					class="okp-home-transfer__card grid grid-cols-1 items-center overflow-hidden rounded-[var(--radius-card)] border border-border bg-card lg:grid-cols-[580px_minmax(0,1fr)]"
+				>
+					<div
+						id="okp-home-transfer-media"
+						class="okp-home-transfer__media h-[260px] lg:h-[386.7px]"
+					>
+						<img
+							id="okp-home-transfer-img"
+							class="okp-home-transfer__img block size-full rounded-[var(--radius-card)] object-cover"
+							src="/images/home-transfer.png"
+							alt="ผู้เดินทางกับรถที่สนามบิน"
+						/>
+					</div>
+					<div
+						id="okp-home-transfer-body"
+						class="okp-home-transfer__body p-6 sm:p-8 lg:px-14 lg:py-10"
+					>
+						<div
+							id="okp-home-transfer-eyebrow"
+							class="okp-home-transfer__eyebrow font-mono text-xs font-medium tracking-[1.6px] text-[var(--primary-text)]"
+						>
+							{shuttleEyebrow}
+						</div>
+						<h2
+							id="okp-home-transfer-title"
+							class="okp-home-transfer__title mt-2.5 mb-4 text-page-title font-medium text-foreground"
+						>
+							{shuttleTitle}
+						</h2>
+						<p
+							id="okp-home-transfer-desc"
+							class="okp-home-transfer__desc mt-0 mb-7 max-w-[390px] text-xs font-normal text-muted-foreground"
+						>
+							{shuttleDesc}
+						</p>
+						<a
+							id="okp-home-transfer-cta"
+							class="okp-home-transfer__cta inline-flex h-[46.4px] items-center justify-center rounded-full bg-foreground px-6 text-xs font-medium text-background no-underline transition-opacity hover:opacity-90"
+							href={shuttleCtaUrl}
+						>
+							{shuttleCtaText}
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</BaseLayout>
+
+<script
+	is:inline
+	define:vars={{
+		parkingLine1: heroTitleLine1,
+		parkingLine2: heroTitleLine2,
+		parkingSubtitle: heroSubtitle,
+		parkingCtaText: ctaPrimaryText,
+		parkingCtaUrl: ctaPrimaryUrl,
+	}}
+>
+	(() => {
+		const btnParking = document.getElementById("okp-switch-parking");
+		const btnCarrent = document.getElementById("okp-switch-carrent");
+		const line1 = document.getElementById("okp-hero-line1");
+		const line2 = document.getElementById("okp-hero-line2");
+		const sub = document.getElementById("okp-hero-subtitle");
+		const cta = document.getElementById("okp-hero-cta");
+		const ctaText = document.getElementById("okp-hero-cta-text");
+		const img = document.getElementById("okp-hero-image");
+		const caption = document.getElementById("okp-hero-caption");
+		if (
+			!btnParking ||
+			!btnCarrent ||
+			!line1 ||
+			!line2 ||
+			!sub ||
+			!cta ||
+			!ctaText ||
+			!img ||
+			!caption
+		)
+			return;
+
+		const activeClasses = ["bg-foreground", "text-background"];
+		const inactiveClasses = ["bg-transparent", "text-foreground"];
+
+		const setMode = (mode) => {
+			const isParking = mode === "parking";
+			btnParking.setAttribute("aria-selected", String(isParking));
+			btnCarrent.setAttribute("aria-selected", String(!isParking));
+
+			if (isParking) {
+				btnParking.classList.add(...activeClasses);
+				btnParking.classList.remove(...inactiveClasses);
+				btnCarrent.classList.add(...inactiveClasses);
+				btnCarrent.classList.remove(...activeClasses);
+
+				line1.textContent = parkingLine1;
+				line2.textContent = parkingLine2;
+				sub.textContent = parkingSubtitle;
+				ctaText.textContent = parkingCtaText;
+				cta.setAttribute("href", parkingCtaUrl);
+				img.setAttribute("src", "/images/home-hero-parking.png");
+				caption.style.display = "inline-flex";
+			} else {
+				btnCarrent.classList.add(...activeClasses);
+				btnCarrent.classList.remove(...inactiveClasses);
+				btnParking.classList.add(...inactiveClasses);
+				btnParking.classList.remove(...activeClasses);
+
+				line1.textContent = "รถพร้อมคนขับ";
+				line2.textContent = "รับส่งสนามบิน";
+				sub.textContent = "นัดรถพร้อมคนขับรับส่งถึงจุดหมาย พร้อมติดตามเที่ยวบิน";
+				ctaText.textContent = "ค้นหารถพร้อมคนขับ";
+				cta.setAttribute("href", "/carrent");
+				img.setAttribute("src", "/images/home-transfer.png");
+				caption.style.display = "none";
+			}
+		};
+
+		btnParking.addEventListener("click", () => setMode("parking"));
+		btnCarrent.addEventListener("click", () => setMode("carrent"));
+	})();
+</script>

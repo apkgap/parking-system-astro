@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fetchPageMetaBySlugs } from '../graphql/catalog';
+
+const meta = await fetchPageMetaBySlugs(['profile', 'my-account']);
+const pageTitle = meta.profileTitle?.trim() || 'บัญชีของฉัน';
+const emptyBookings = meta.profileEmptyBookings?.trim() || 'ยังไม่มีรายการจอง';
+const emptyPlates = meta.profileEmptyPlates?.trim() || 'ยังไม่มีทะเบียนรถที่บันทึกไว้';
+---
+
+<BaseLayout title={`${pageTitle} — OK Parking`}>
+	<section id="okp-page-profile" class="okp-page okp-page--profile mx-auto box-content max-w-[1200px] px-4 py-12 md:px-6 lg:px-8" data-figma-page="14-profile">
+		<header id="okp-profile-header" class="okp-profile__header mb-8 flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<div id="okp-profile-eyebrow" class="okp-profile__eyebrow font-mono text-xs font-medium text-[var(--primary-text)]">
+					MEMBER DASHBOARD
+				</div>
+				<h1 id="okp-profile-title" class="okp-profile__title mt-2 mb-0 text-page-title font-medium text-foreground">
+					{pageTitle}
+				</h1>
+			</div>
+			<a id="okp-profile-book-btn" class="okp-profile__cta inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95" href="/carpark">
+				จองที่จอดรถ
+			</a>
+		</header>
+
+		<div id="okp-profile-grid" class="okp-profile__grid grid grid-cols-1 gap-8 lg:grid-cols-2">
+			<div id="okp-profile-info-card" class="okp-profile__card flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+				<h2 id="okp-profile-info-title" class="okp-profile__section-title m-0 text-sm font-medium text-foreground">
+					ข้อมูลส่วนตัว
+				</h2>
+				<div id="okp-profile-fields" class="okp-profile__fields flex flex-col gap-4">
+					<div class="okp-profile__field flex flex-col gap-1.5">
+						<label class="okp-profile__label text-xs font-medium text-foreground" for="okp-pf-first">ชื่อ</label>
+						<input id="okp-pf-first" class="okp-profile__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="ชื่อจริง" />
+					</div>
+					<div class="okp-profile__field flex flex-col gap-1.5">
+						<label class="okp-profile__label text-xs font-medium text-foreground" for="okp-pf-last">นามสกุล</label>
+						<input id="okp-pf-last" class="okp-profile__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="นามสกุล" />
+					</div>
+					<div class="okp-profile__field flex flex-col gap-1.5">
+						<label class="okp-profile__label text-xs font-medium text-foreground" for="okp-pf-email">อีเมล</label>
+						<input id="okp-pf-email" class="okp-profile__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="email" placeholder="name@example.com" />
+					</div>
+					<div class="okp-profile__field flex flex-col gap-1.5">
+						<label class="okp-profile__label text-xs font-medium text-foreground" for="okp-pf-phone">เบอร์โทร</label>
+						<input id="okp-pf-phone" class="okp-profile__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="tel" placeholder="08x-xxx-xxxx" />
+					</div>
+				</div>
+			</div>
+
+			<div id="okp-profile-side" class="okp-profile__side flex flex-col gap-6">
+				<div id="okp-profile-bookings-card" class="okp-profile__card flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+					<h2 id="okp-profile-bookings-title" class="okp-profile__section-title m-0 text-sm font-medium text-foreground">
+						ประวัติการจอง
+					</h2>
+					<div id="okp-profile-bookings-empty" class="okp-profile__empty rounded-xl border border-dashed border-border bg-background p-6 text-center text-xs text-muted-foreground">
+						{emptyBookings}
+					</div>
+				</div>
+
+				<div id="okp-profile-plates-card" class="okp-profile__card flex flex-col gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+					<h2 id="okp-profile-plates-title" class="okp-profile__section-title m-0 text-sm font-medium text-foreground">
+						ทะเบียนรถที่บันทึกไว้
+					</h2>
+					<div id="okp-profile-plates-empty" class="okp-profile__empty rounded-xl border border-dashed border-border bg-background p-6 text-center text-xs text-muted-foreground">
+						{emptyPlates}
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fetchPageMetaBySlugs, HOME_CATALOG_QUERY, type HomeCatalogData } from '../../graphql/catalog';
+import { wpGraphQL } from '../../lib/graphql/client';
+
+const [meta, catalog] = await Promise.all([
+	fetchPageMetaBySlugs(['carrent', 'rentcar']),
+	wpGraphQL<HomeCatalogData>(HOME_CATALOG_QUERY),
+]);
+
+const pageTitle = meta.carrentTitle?.trim() || 'เช่ารถพร้อมคนขับ · ผลค้นหา';
+const emptyText = meta.carrentEmptyText?.trim() || 'ไม่พบแพ็กเกจสำหรับเส้นทางที่เลือก';
+const packages = catalog.rentalPackages?.nodes ?? [];
+---
+
+<BaseLayout title={`${pageTitle} — OK Parking`}>
+	<section id="okp-page-carrent-results" class="okp-page okp-page--carrent-results mx-auto box-content max-w-[1200px] px-4 py-12 md:px-6 lg:px-8" data-figma-page="07-carrent-results">
+		<header id="okp-carrent-results-header" class="okp-carrent__header mb-8 flex flex-wrap items-end justify-between gap-4">
+			<div>
+				<div id="okp-carrent-results-eyebrow" class="okp-carrent__eyebrow font-mono text-xs font-medium text-[var(--primary-text)]">
+					SEARCH RESULTS
+				</div>
+				<h1 id="okp-carrent-results-title" class="okp-carrent__title mt-2 mb-0 text-page-title font-medium text-foreground">
+					{pageTitle}
+				</h1>
+			</div>
+			<a id="okp-carrent-results-modify" class="okp-carrent__modify inline-flex h-[46px] items-center justify-center rounded-full border border-border bg-card px-5 text-xs font-medium text-foreground no-underline hover:bg-secondary" href="/carrent">
+				← เปลี่ยนเส้นทาง
+			</a>
+		</header>
+
+		{packages.length === 0 ? (
+			<div id="okp-carrent-results-empty" class="okp-carrent__empty rounded-[var(--radius-card)] border border-dashed border-border bg-card p-10 text-center text-xs text-muted-foreground">
+				{emptyText}
+			</div>
+		) : (
+			<div id="okp-carrent-results-grid" class="okp-carrent__results-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+				{packages.map((pkg) => (
+					<article id={`okp-carrent-pkg-${pkg.databaseId}`} class="okp-carrent__pkg-card flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6">
+						<div class="okp-carrent__pkg-body">
+							<span class="okp-carrent__pkg-badge inline-flex rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+								{pkg.carType || 'รถพร้อมคนขับ'}
+							</span>
+							<h2 class="okp-carrent__pkg-title mt-3 mb-1.5 text-sm font-medium text-foreground">{pkg.title}</h2>
+							<p class="okp-carrent__pkg-route m-0 text-xs text-muted-foreground">
+								{[pkg.origin, pkg.destination].filter(Boolean).join(' → ') || 'เส้นทางตามแพ็กเกจ'}
+							</p>
+						</div>
+						<div class="okp-carrent__pkg-footer flex items-center justify-between gap-3 border-t border-border pt-4">
+							<strong class="okp-carrent__pkg-price text-sm font-semibold text-[var(--primary-text)]">
+								{pkg.price !== null ? `฿${pkg.price.toLocaleString('th-TH')}` : 'สอบถามราคา'}
+							</strong>
+							<a
+								id={`okp-carrent-select-${pkg.databaseId}`}
+								class="okp-carrent__pkg-cta inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-5 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95"
+								href={`/carrent/booking?package=${pkg.databaseId}`}
+							>
+								เลือกแพ็กเกจ
+							</a>
+						</div>
+					</article>
+				))}
+			</div>
+		)}
+	</section>
+</BaseLayout>

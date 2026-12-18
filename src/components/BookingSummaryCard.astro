@@ -1,0 +1,60 @@
+---
+interface Props {
+	idPrefix: string;
+	ctaText?: string;
+	ctaHref?: string;
+	locationText?: string;
+	scheduleText?: string;
+	vehicleText?: string;
+	slotText?: string;
+	totalText?: string;
+}
+
+const {
+	idPrefix,
+	ctaText = 'ดำเนินการต่อ →',
+	ctaHref = '/carpark/spaces',
+	locationText = 'สนามบินสุวรรณภูมิ (BKK)',
+	scheduleText = 'เลือกวันเวลาในขั้นตอนที่ 1',
+	vehicleText = 'รถยนต์ 1 คัน',
+	slotText = 'รอดำเนินการ',
+	totalText = '฿100 / วัน',
+} = Astro.props;
+---
+
+<aside id={`${idPrefix}-summary`} class="okp-summary rounded-[var(--radius-card)] border border-border bg-card p-6 lg:sticky lg:top-24">
+	<h2 id={`${idPrefix}-summary-title`} class="okp-summary__title mt-0 mb-4 text-sm font-medium text-foreground">
+		สรุปรายการจอง
+	</h2>
+
+	<div id={`${idPrefix}-summary-rows`} class="okp-summary__rows flex flex-col gap-3 text-xs">
+		<div id={`${idPrefix}-row-location`} class="okp-summary__row flex items-center justify-between gap-3 border-b border-border pb-2.5">
+			<span id={`${idPrefix}-label-location`} class="okp-summary__label text-muted-foreground">สถานที่</span>
+			<strong id={`${idPrefix}-val-location`} class="okp-summary__value font-medium text-foreground">{locationText}</strong>
+		</div>
+		<div id={`${idPrefix}-row-schedule`} class="okp-summary__row flex items-center justify-between gap-3 border-b border-border pb-2.5">
+			<span id={`${idPrefix}-label-schedule`} class="okp-summary__label text-muted-foreground">วันเวลา</span>
+			<strong id={`${idPrefix}-val-schedule`} class="okp-summary__value font-medium text-foreground">{scheduleText}</strong>
+		</div>
+		<div id={`${idPrefix}-row-vehicle`} class="okp-summary__row flex items-center justify-between gap-3 border-b border-border pb-2.5">
+			<span id={`${idPrefix}-label-vehicle`} class="okp-summary__label text-muted-foreground">ประเภทรถ</span>
+			<strong id={`${idPrefix}-val-vehicle`} class="okp-summary__value font-medium text-foreground">{vehicleText}</strong>
+		</div>
+		<div id={`${idPrefix}-row-slot`} class="okp-summary__row flex items-center justify-between gap-3 border-b border-border pb-2.5">
+			<span id={`${idPrefix}-label-slot`} class="okp-summary__label text-muted-foreground">ช่องจอด</span>
+			<strong id={`${idPrefix}-val-slot`} class="okp-summary__value font-medium text-foreground">{slotText}</strong>
+		</div>
+		<div id={`${idPrefix}-row-total`} class="okp-summary__row flex items-center justify-between gap-3 pt-1">
+			<span id={`${idPrefix}-label-total`} class="okp-summary__label font-medium text-foreground">อัตราค่าบริการ</span>
+			<strong id={`${idPrefix}-val-total`} class="okp-summary__total text-sm font-semibold text-[var(--primary-text)]">{totalText}</strong>
+		</div>
+	</div>
+
+	<a
+		id={`${idPrefix}-summary-cta`}
+		class="okp-summary__cta mt-6 inline-flex h-[46px] w-full items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95"
+		href={ctaHref}
+	>
+		{ctaText}
+	</a>
+</aside>

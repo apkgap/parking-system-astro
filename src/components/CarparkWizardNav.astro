@@ -1,0 +1,49 @@
+---
+interface Props {
+	activeStep: 1 | 2 | 3 | 4;
+}
+
+const { activeStep } = Astro.props;
+
+const steps = [
+	{ num: 1, label: 'วันเวลาและรถ', href: '/carpark' },
+	{ num: 2, label: 'ช่องจอดและทะเบียน', href: '/carpark/spaces' },
+	{ num: 3, label: 'ข้อมูลผู้จอง', href: '/carpark/customer' },
+	{ num: 4, label: 'ตรวจสอบรายการ', href: '/carpark/review' },
+];
+---
+
+<nav id="okp-carpark-wizard-nav" class="okp-wizard-nav mb-8 grid grid-cols-2 gap-2 rounded-[var(--radius-card)] border border-border bg-card p-2 md:grid-cols-4" aria-label="ขั้นตอนการจอง">
+	{steps.map((step) => {
+		const isActive = step.num === activeStep;
+		const isDone = step.num < activeStep;
+		return (
+			<a
+				id={`okp-wizard-step-${step.num}`}
+				class={`okp-wizard-nav__item flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium no-underline transition-colors ${
+					isActive
+						? 'bg-primary text-primary-foreground'
+						: isDone
+							? 'bg-accent text-accent-foreground'
+							: 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+				}`}
+				href={step.href}
+				aria-current={isActive ? 'step' : undefined}
+			>
+				<span
+					id={`okp-wizard-step-num-${step.num}`}
+					class={`okp-wizard-nav__num inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
+						isActive
+							? 'bg-white/20 text-white'
+							: isDone
+								? 'bg-primary text-white'
+								: 'bg-secondary text-muted-foreground'
+					}`}
+				>
+					{isDone ? '✓' : step.num}
+				</span>
+				<span id={`okp-wizard-step-label-${step.num}`} class="okp-wizard-nav__label truncate">{step.label}</span>
+			</a>
+		);
+	})}
+</nav>

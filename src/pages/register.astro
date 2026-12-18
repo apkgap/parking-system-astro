@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthSplitShell from '../components/AuthSplitShell.astro';
+import { fetchPageMetaBySlugs } from '../graphql/catalog';
+
+const meta = await fetchPageMetaBySlugs(['register', 'login']);
+const title = meta.authRegisterTitle?.trim() || 'สมัครสมาชิก';
+const sideNote =
+	meta.authSideNote?.trim() || 'จัดการประวัติการจองและทะเบียนรถของคุณได้สะดวกยิ่งขึ้น';
+---
+
+<BaseLayout title={`${title} — OK Parking`}>
+	<div id="okp-page-register" class="okp-page okp-page--register" data-figma-page="12-register">
+		<AuthSplitShell
+			idPrefix="okp-register"
+			eyebrow="NEW MEMBER"
+			title={title}
+			subtitle="สร้างบัญชีเพื่อบันทึกทะเบียนรถและตรวจสอบรายการจองย้อนหลัง"
+			sideNote={sideNote}
+		>
+			<form id="okp-register-form" class="okp-register__form flex flex-col gap-4" action="/profile" method="get">
+				<div id="okp-register-field-name" class="okp-register__field flex flex-col gap-1.5">
+					<label id="okp-register-label-name" class="okp-register__label text-xs font-medium text-foreground" for="okp-reg-name">ชื่อ - นามสกุล</label>
+					<input id="okp-reg-name" class="okp-register__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="ระบุชื่อ-นามสกุล" required />
+				</div>
+				<div id="okp-register-field-email" class="okp-register__field flex flex-col gap-1.5">
+					<label id="okp-register-label-email" class="okp-register__label text-xs font-medium text-foreground" for="okp-reg-email">อีเมล</label>
+					<input id="okp-reg-email" class="okp-register__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="email" placeholder="name@example.com" required />
+				</div>
+				<div id="okp-register-field-pass" class="okp-register__field flex flex-col gap-1.5">
+					<label id="okp-register-label-pass" class="okp-register__label text-xs font-medium text-foreground" for="okp-reg-pass">รหัสผ่าน</label>
+					<input id="okp-reg-pass" class="okp-register__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="password" placeholder="อย่างน้อย 8 ตัวอักษร" required />
+				</div>
+				<button id="okp-register-submit" class="okp-register__submit mt-2 inline-flex h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground transition hover:brightness-95" type="submit">
+					สมัครสมาชิก
+				</button>
+				<div id="okp-register-links" class="okp-register__links flex items-center justify-center gap-2 pt-2 text-xs text-muted-foreground">
+					<span>มีบัญชีอยู่แล้ว?</span>
+					<a id="okp-register-login-link" class="okp-register__link font-medium text-[var(--primary-text)] no-underline hover:underline" href="/login">เข้าสู่ระบบ</a>
+				</div>
+			</form>
+		</AuthSplitShell>
+	</div>
+</BaseLayout>

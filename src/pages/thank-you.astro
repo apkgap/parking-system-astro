@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { fetchPageMetaBySlugs } from '../graphql/catalog';
+
+const meta = await fetchPageMetaBySlugs(['thank-you', 'thank', 'page-thank']);
+const pageTitle = meta.thankTitle?.trim() || 'จองและชำระเงินสำเร็จ';
+const pageSubtitle =
+	meta.thankSubtitle?.trim() || 'ระบบได้ส่งรายละเอียดการจองและ QR Code ไปยังอีเมลของท่านแล้ว';
+const nextNote =
+	meta.thankNextNote?.trim() || 'กรุณาแสดง QR Code ต่อเจ้าหน้าที่เมื่อถึงจุดจอด';
+---
+
+<BaseLayout title={`${pageTitle} — OK Parking`}>
+	<section id="okp-page-thank-you" class="okp-page okp-page--thank-you mx-auto box-content max-w-[1200px] px-4 py-16 md:px-6 lg:px-8" data-figma-page="10-thank-you">
+		<div id="okp-thank-card" class="okp-thank__card mx-auto flex max-w-[600px] flex-col items-center gap-4 rounded-[var(--radius-card)] border border-border bg-card p-8 text-center sm:p-10">
+			<span id="okp-thank-icon" class="okp-thank__icon inline-flex size-14 items-center justify-center rounded-full bg-[#dcfce7] text-lg font-bold text-[#15803d]" aria-hidden="true">
+				✓
+			</span>
+			<h1 id="okp-thank-title" class="okp-thank__title m-0 text-page-title font-medium text-foreground">
+				{pageTitle}
+			</h1>
+			<p id="okp-thank-subtitle" class="okp-thank__subtitle m-0 text-xs font-normal text-muted-foreground">
+				{pageSubtitle}
+			</p>
+			<div id="okp-thank-qr" class="okp-thank__qr my-2 flex size-32 items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background font-mono text-xs font-semibold text-muted-foreground">
+				QR CODE
+			</div>
+			<div id="okp-thank-note" class="okp-thank__note w-full rounded-xl border border-border bg-background px-4 py-3 text-xs text-muted-foreground">
+				{nextNote}
+			</div>
+			<div id="okp-thank-actions" class="okp-thank__actions mt-2 flex flex-wrap justify-center gap-3">
+				<a id="okp-thank-profile-btn" class="okp-thank__cta inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95" href="/profile">
+					ดูรายการจองของฉัน
+				</a>
+				<a id="okp-thank-home-btn" class="okp-thank__home inline-flex h-[46px] items-center justify-center rounded-full border border-border bg-background px-6 text-xs font-medium text-foreground no-underline hover:bg-secondary" href="/">
+					กลับหน้าแรก
+				</a>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

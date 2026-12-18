@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AuthSplitShell from '../components/AuthSplitShell.astro';
+import { fetchPageMetaBySlugs } from '../graphql/catalog';
+
+const meta = await fetchPageMetaBySlugs(['login', 'register', 'forgot-password']);
+const title = meta.authLoginTitle?.trim() || 'เข้าสู่ระบบ';
+const sideNote =
+	meta.authSideNote?.trim() || 'จัดการประวัติการจองและทะเบียนรถของคุณได้สะดวกยิ่งขึ้น';
+---
+
+<BaseLayout title={`${title} — OK Parking`}>
+	<div id="okp-page-login" class="okp-page okp-page--login" data-figma-page="11-login">
+		<AuthSplitShell
+			idPrefix="okp-login"
+			eyebrow="MEMBER ACCOUNT"
+			title={title}
+			subtitle="กรอกอีเมลหรือชื่อผู้ใช้และรหัสผ่านเพื่อเข้าสู่ระบบ"
+			sideNote={sideNote}
+		>
+			<form id="okp-login-form" class="okp-login__form flex flex-col gap-4" action="/profile" method="get">
+				<div id="okp-login-field-user" class="okp-login__field flex flex-col gap-1.5">
+					<label id="okp-login-label-user" class="okp-login__label text-xs font-medium text-foreground" for="okp-login-user">อีเมลหรือชื่อผู้ใช้</label>
+					<input id="okp-login-user" class="okp-login__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="name@example.com" required />
+				</div>
+				<div id="okp-login-field-pass" class="okp-login__field flex flex-col gap-1.5">
+					<label id="okp-login-label-pass" class="okp-login__label text-xs font-medium text-foreground" for="okp-login-pass">รหัสผ่าน</label>
+					<input id="okp-login-pass" class="okp-login__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="password" placeholder="••••••••" required />
+				</div>
+				<button id="okp-login-submit" class="okp-login__submit mt-2 inline-flex h-[46px] w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground transition hover:brightness-95" type="submit">
+					เข้าสู่ระบบ
+				</button>
+				<div id="okp-login-links" class="okp-login__links flex items-center justify-between gap-4 pt-2 text-xs">
+					<a id="okp-login-forgot-link" class="okp-login__link text-muted-foreground no-underline hover:text-[var(--primary-text)]" href="/forgot-password">ลืมรหัสผ่าน</a>
+					<a id="okp-login-register-link" class="okp-login__link font-medium text-[var(--primary-text)] no-underline hover:underline" href="/register">สมัครสมาชิก</a>
+				</div>
+			</form>
+		</AuthSplitShell>
+	</div>
+</BaseLayout>

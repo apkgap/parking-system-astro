@@ -1,0 +1,46 @@
+---
+interface Props {
+	idPrefix: string;
+	eyebrow: string;
+	title: string;
+	subtitle: string;
+	sideNote: string;
+}
+
+const { idPrefix, eyebrow, title, subtitle, sideNote } = Astro.props;
+---
+
+<section id={`${idPrefix}-section`} class="okp-auth mx-auto box-content max-w-[1200px] px-4 py-12 md:px-6 lg:px-8">
+	<div id={`${idPrefix}-grid`} class="okp-auth__grid grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,480px)_minmax(0,552px)] lg:justify-between">
+		<div id={`${idPrefix}-card`} class="okp-auth__card rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
+			<div id={`${idPrefix}-eyebrow`} class="okp-auth__eyebrow font-mono text-xs font-medium tracking-[1.4px] text-[var(--primary-text)]">
+				{eyebrow}
+			</div>
+			<h1 id={`${idPrefix}-title`} class="okp-auth__title mt-2 mb-2 text-page-title font-medium text-foreground">
+				{title}
+			</h1>
+			<p id={`${idPrefix}-subtitle`} class="okp-auth__subtitle mt-0 mb-6 text-xs font-normal text-muted-foreground">
+				{subtitle}
+			</p>
+			<slot />
+		</div>
+
+		<div id={`${idPrefix}-media`} class="okp-auth__media relative hidden h-[576px] overflow-hidden rounded-[32px] lg:block">
+			<img
+				id={`${idPrefix}-img`}
+				class="okp-auth__img block size-full object-cover"
+				src="/images/home-hero-parking.png"
+				alt="OK Parking"
+			/>
+			<div id={`${idPrefix}-overlay`} class="okp-auth__overlay absolute inset-x-6 bottom-6 flex flex-col gap-3 rounded-[20px] bg-[#101010]/90 p-5 text-white backdrop-blur-xs">
+				<div id={`${idPrefix}-badge`} class="okp-auth__badge inline-flex items-center gap-2 font-mono text-xs font-semibold">
+					<span id={`${idPrefix}-badge-icon`} class="okp-auth__badge-icon" aria-hidden="true">✈</span>
+					<span id={`${idPrefix}-badge-code`} class="okp-auth__badge-code">BKK · DMK</span>
+				</div>
+				<p id={`${idPrefix}-side-note`} class="okp-auth__side-note m-0 text-xs font-normal text-white/90">
+					{sideNote}
+				</p>
+			</div>
+		</div>
+	</div>
+</section>
