@@ -6,11 +6,6 @@ Headless frontend for **OK Parking**, built with **Astro 5**, **React 19**, **Ta
 
 ![OK Parking Architecture & Booking Flowchart](./docs/architecture-flowchart.png)
 
-> Regenerate this diagram programmatically with:
-> ```bash
-> python scripts/generate-flowchart.py
-> ```
-
 ---
 
 ## Tech Stack
@@ -36,8 +31,6 @@ frontend/
 │   └── architecture-flowchart.png   # Programmatically generated architecture & route diagram
 ├── public/
 │   └── images/                      # Static image assets
-├── scripts/
-│   └── generate-flowchart.py        # Python (Pillow) script to generate the flowchart PNG
 ├── src/
 │   ├── components/
 │   │   ├── ui/                      # shadcn/ui primitives (badge, button, card, input, label, sheet)
@@ -120,4 +113,3 @@ The dev server starts at `http://localhost:4321/`.
 | `npm run build` | Build static output to `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run check` | Run Astro & TypeScript diagnostics |
-| `python scripts/generate-flowchart.py` | Regenerate `docs/architecture-flowchart.png` (requires `pillow`) |
