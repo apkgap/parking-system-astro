@@ -1,1 +1,123 @@
-# parking-system-astro
+# OK Parking — Astro Frontend (`parking-system-astro`)
+
+Headless frontend for **OK Parking**, built with **Astro 5**, **React 19**, **Tailwind CSS v4**, and **shadcn/ui**, connected to a WordPress backend via **WPGraphQL** and **WP REST API**.
+
+## Architecture & Booking Flowchart
+
+![OK Parking Architecture & Booking Flowchart](./docs/architecture-flowchart.png)
+
+> Regenerate this diagram programmatically with:
+> ```bash
+> python scripts/generate-flowchart.py
+> ```
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Version / Notes |
+| --- | --- | --- |
+| **Framework** | Astro (`astro`) | `^5.7.0` — Static Site Generation (SSG) + Islands architecture |
+| **Interactive UI** | React (`react`, `react-dom`, `@astrojs/react`) | `^19.0.0` / `^4.2.0` — Client-side interactive islands |
+| **Styling & Design System** | Tailwind CSS v4 (`tailwindcss`, `@tailwindcss/vite`) | `^4.3.5` — Design tokens in `src/styles/global.css` |
+| **Component Primitives** | shadcn/ui + Radix UI (`radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `tw-animate-css`) | Accessible UI primitives (`src/components/ui/`) |
+| **Icons** | Lucide React (`lucide-react`) | `^1.94.0` |
+| **GraphQL Client** | `graphql` + `graphql-request` | `^16.10.0` / `^7.1.2` — Queries WordPress `okpPageMeta` & catalog CPTs |
+| **Language** | TypeScript (`typescript`) | `^5.8.0` |
+| **Backend CMS** | WordPress (`parking-system`) + WPGraphQL | Custom page meta (`okpark-page-meta.php`) & booking CPTs (`fluffy-graphql.php`) |
+
+---
+
+## Project Structure
+
+```text
+frontend/
+├── docs/
+│   └── architecture-flowchart.png   # Programmatically generated architecture & route diagram
+├── public/
+│   └── images/                      # Static image assets
+├── scripts/
+│   └── generate-flowchart.py        # Python (Pillow) script to generate the flowchart PNG
+├── src/
+│   ├── components/
+│   │   ├── ui/                      # shadcn/ui primitives (badge, button, card, input, label, sheet)
+│   │   ├── AuthSplitShell.astro     # Shared split-screen auth layout
+│   │   ├── BookingSummaryCard.astro # Shared booking summary sidebar
+│   │   ├── CarparkWizardNav.astro   # Step navigation bar for carpark flow
+│   │   └── MobileNavSheet.tsx       # Responsive mobile navigation drawer (React)
+│   ├── features/
+│   │   └── booking/
+│   │       └── ParkingBootstrap.tsx # Interactive booking bootstrap island
+│   ├── graphql/
+│   │   └── catalog.ts               # WPGraphQL queries & OkpPageMeta types
+│   ├── layouts/
+│   │   └── BaseLayout.astro         # Root HTML layout, header, footer & metadata
+│   ├── lib/
+│   │   ├── graphql/client.ts        # GraphQL client setup
+│   │   ├── wp/api.ts                # WordPress REST API helpers
+│   │   ├── wp/config.ts             # WordPress environment config
+│   │   └── utils.ts                 # Classname & UI utilities
+│   ├── pages/                       # 14 static routes (01–14)
+│   └── styles/
+│       └── global.css               # Tailwind v4 + Figma design system tokens
+├── .env.example                     # WordPress GraphQL & REST URLs
+├── AGENTS.md                        # Frontend coding & element naming rules
+├── astro.config.mjs                 # Astro + React + Tailwind Vite config (port 4321)
+├── components.json                  # shadcn/ui configuration
+└── package.json
+```
+
+---
+
+## Pages & Routes (14 Pages)
+
+| # | Route | File | Description |
+| --- | --- | --- | --- |
+| 01 | `/` | `src/pages/index.astro` | Home page |
+| 02 | `/carpark` | `src/pages/carpark/index.astro` | Carpark booking — Location & dates |
+| 03 | `/carpark/spaces` | `src/pages/carpark/spaces.astro` | Carpark booking — Parking space selection |
+| 04 | `/carpark/customer` | `src/pages/carpark/customer.astro` | Carpark booking — Driver & vehicle info |
+| 05 | `/carpark/review` | `src/pages/carpark/review.astro` | Carpark booking — Review & confirm |
+| 06 | `/carrent` | `src/pages/carrent/index.astro` | Car rental — Search & dates |
+| 07 | `/carrent/results` | `src/pages/carrent/results.astro` | Car rental — Package comparison |
+| 08 | `/carrent/booking` | `src/pages/carrent/booking.astro` | Car rental — Extras & renter info |
+| 09 | `/checkout` | `src/pages/checkout.astro` | Checkout & payment |
+| 10 | `/thank-you` | `src/pages/thank-you.astro` | Booking confirmation |
+| 11 | `/login` | `src/pages/login.astro` | Member login |
+| 12 | `/register` | `src/pages/register.astro` | Member registration |
+| 13 | `/forgot-password` | `src/pages/forgot-password.astro` | Password recovery |
+| 14 | `/profile` | `src/pages/profile.astro` | Member profile & bookings |
+
+---
+
+## Getting Started
+
+### 1. Environment Variables
+
+Copy `.env.example` to `.env` and point to your WordPress instance:
+
+```env
+WP_GRAPHQL_URL=http://parking-system.local/graphql
+WP_BASE_URL=http://parking-system.local
+PUBLIC_WP_GRAPHQL_URL=http://parking-system.local/graphql
+PUBLIC_WP_BASE_URL=http://parking-system.local
+```
+
+### 2. Install & Run
+
+```bash
+npm install
+npm run dev
+```
+
+The dev server starts at `http://localhost:4321/`.
+
+### 3. Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Astro dev server on port `4321` |
+| `npm run build` | Build static output to `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run check` | Run Astro & TypeScript diagnostics |
+| `python scripts/generate-flowchart.py` | Regenerate `docs/architecture-flowchart.png` (requires `pillow`) |
