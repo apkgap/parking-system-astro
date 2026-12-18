@@ -1,40 +1,21 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH = 1600
-HEIGHT = 1020
+WIDTH = 1520
+HEIGHT = 960
 
-BG = "#F5F7FA"
-CARD_BG = "#FFFFFF"
-BORDER = "#CBD5E1"
-NAVY = "#0F2D52"
-BLUE = "#2563EB"
-BLUE_SOFT = "#EFF6FF"
-BLUE_BORDER = "#93C5FD"
-TEAL = "#0D9488"
-TEAL_SOFT = "#F0FDFA"
-TEAL_BORDER = "#5EEAD4"
-SLATE_700 = "#334155"
-SLATE_500 = "#64748B"
-AMBER = "#D97706"
-AMBER_SOFT = "#FFFBEB"
-AMBER_BORDER = "#FCD34D"
-INDIGO = "#4F46E5"
-INDIGO_SOFT = "#EEF2FF"
-INDIGO_BORDER = "#A5B4FC"
+BG = "#FFFFFF"
+FILL = "#FFFFFF"
+STROKE = "#111827"
+TEXT = "#111827"
+SUBTEXT = "#4B5563"
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     candidates = (
-        [
-            "C:/Windows/Fonts/segoeuib.ttf",
-            "C:/Windows/Fonts/arialbd.ttf",
-        ]
+        ["C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf"]
         if bold
-        else [
-            "C:/Windows/Fonts/segoeui.ttf",
-            "C:/Windows/Fonts/arial.ttf",
-        ]
+        else ["C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf"]
     )
     for path in candidates:
         if Path(path).exists():
@@ -42,31 +23,19 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFo
     return ImageFont.load_default()
 
 
-def draw_round_box(
-    draw: ImageDraw.ImageDraw,
-    box: tuple[int, int, int, int],
-    fill: str,
-    outline: str,
-    radius: int = 16,
-    width: int = 2,
-) -> None:
-    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
-
-
 def draw_centered_text(
     draw: ImageDraw.ImageDraw,
-    box: tuple[int, int, int, int],
+    cx: int,
+    cy: int,
     lines: list[tuple[str, ImageFont.FreeTypeFont | ImageFont.ImageFont, str]],
-    line_gap: int = 6,
+    line_gap: int = 4,
 ) -> None:
-    x1, y1, x2, y2 = box
-    cx = (x1 + x2) // 2
     heights = []
     for text, font, _ in lines:
         bbox = draw.textbbox((0, 0), text, font=font)
         heights.append(bbox[3] - bbox[1])
     total_h = sum(heights) + line_gap * (len(lines) - 1)
-    y = (y1 + y2 - total_h) // 2
+    y = cy - total_h // 2
     for idx, (text, font, color) in enumerate(lines):
         bbox = draw.textbbox((0, 0), text, font=font)
         tw = bbox[2] - bbox[0]
@@ -74,248 +43,200 @@ def draw_centered_text(
         y += heights[idx] + line_gap
 
 
-def draw_arrow(
+def draw_terminator(
     draw: ImageDraw.ImageDraw,
-    start: tuple[int, int],
-    end: tuple[int, int],
-    color: str = SLATE_500,
-    width: int = 3,
-    label: str | None = None,
-    font: ImageFont.FreeTypeFont | ImageFont.ImageFont | None = None,
-) -> None:
-    x1, y1 = start
-    x2, y2 = end
-    draw.line([(x1, y1), (x2, y2)], fill=color, width=width)
+    cx: int,
+    cy: int,
+    w: int,
+    h: int,
+    label: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+) -> tuple[int, int, int, int]:
+    box = (cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2)
+    draw.rounded_rectangle(box, radius=h // 2, fill=FILL, outline=STROKE, width=2)
+    draw_centered_text(draw, cx, cy, [(label, font, TEXT)])
+    return box
 
+
+def draw_process(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    w: int,
+    h: int,
+    title: str,
+    subtitle: str,
+    f_title: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    f_sub: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+) -> tuple[int, int, int, int]:
+    box = (cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2)
+    draw.rectangle(box, fill=FILL, outline=STROKE, width=2)
+    draw_centered_text(draw, cx, cy, [(title, f_title, TEXT), (subtitle, f_sub, SUBTEXT)])
+    return box
+
+
+def draw_decision(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    w: int,
+    h: int,
+    label: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+) -> tuple[int, int, int, int]:
+    pts = [(cx, cy - h // 2), (cx + w // 2, cy), (cx, cy + h // 2), (cx - w // 2, cy)]
+    draw.polygon(pts, fill=FILL, outline=STROKE)
+    draw.line([pts[0], pts[1], pts[2], pts[3], pts[0]], fill=STROKE, width=2)
+    draw_centered_text(draw, cx, cy, [(label, font, TEXT)])
+    return (cx - w // 2, cy - h // 2, cx + w // 2, cy + h // 2)
+
+
+def draw_connector(
+    draw: ImageDraw.ImageDraw,
+    cx: int,
+    cy: int,
+    r: int,
+    label: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+) -> tuple[int, int, int, int]:
+    box = (cx - r, cy - r, cx + r, cy + r)
+    draw.ellipse(box, fill=FILL, outline=STROKE, width=2)
+    draw_centered_text(draw, cx, cy, [(label, font, TEXT)])
+    return box
+
+
+def draw_arrowhead(draw: ImageDraw.ImageDraw, p1: tuple[int, int], p2: tuple[int, int]) -> None:
+    x1, y1 = p1
+    x2, y2 = p2
     dx = x2 - x1
     dy = y2 - y1
     length = max((dx * dx + dy * dy) ** 0.5, 1.0)
     ux, uy = dx / length, dy / length
     px, py = -uy, ux
-    head_len = 12
-    head_w = 6
+    head_len = 11
+    head_w = 5
     tip = (x2, y2)
     left = (x2 - ux * head_len + px * head_w, y2 - uy * head_len + py * head_w)
     right = (x2 - ux * head_len - px * head_w, y2 - uy * head_len - py * head_w)
-    draw.polygon([tip, left, right], fill=color)
+    draw.polygon([tip, left, right], fill=STROKE)
 
-    if label and font:
-        mx, my = (x1 + x2) // 2, (y1 + y2) // 2
-        bbox = draw.textbbox((0, 0), label, font=font)
-        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-        pad_x, pad_y = 8, 4
-        draw.rounded_rectangle(
-            (mx - tw // 2 - pad_x, my - th // 2 - pad_y - 16, mx + tw // 2 + pad_x, my + th // 2 + pad_y - 16),
-            radius=8,
-            fill=CARD_BG,
-            outline=BORDER,
-            width=1,
-        )
-        draw.text((mx - tw // 2, my - th // 2 - 16), label, font=font, fill=NAVY)
+
+def draw_polyline_arrow(draw: ImageDraw.ImageDraw, points: list[tuple[int, int]]) -> None:
+    for i in range(len(points) - 1):
+        draw.line([points[i], points[i + 1]], fill=STROKE, width=2)
+    draw_arrowhead(draw, points[-2], points[-1])
 
 
 def main() -> None:
     img = Image.new("RGB", (WIDTH, HEIGHT), BG)
     draw = ImageDraw.Draw(img)
 
-    f_h1 = load_font(30, bold=True)
-    f_h2 = load_font(20, bold=True)
-    f_title = load_font(17, bold=True)
-    f_body = load_font(14, bold=False)
-    f_small = load_font(13, bold=False)
-    f_badge = load_font(12, bold=True)
+    f_h1 = load_font(28, bold=True)
+    f_title = load_font(15, bold=True)
+    f_sub = load_font(13, bold=False)
+    f_label = load_font(13, bold=False)
 
-    # Header
-    draw.text((60, 34), "OK Parking - Astro Frontend Architecture & Booking Flow", font=f_h1, fill=NAVY)
-    draw.text(
-        (60, 74),
-        "Headless WordPress (WPGraphQL + REST)  ->  Astro 5 + React 19 + Tailwind CSS v4 + shadcn/ui",
-        font=f_body,
-        fill=SLATE_500,
-    )
+    # Centered Title
+    title_text = "OK Parking (Astro) - Booking Flowchart"
+    bbox = draw.textbbox((0, 0), title_text, font=f_h1)
+    draw.text(((WIDTH - (bbox[2] - bbox[0])) // 2, 28), title_text, font=f_h1, fill=TEXT)
 
-    # Section 1: System Architecture
-    draw_round_box(draw, (60, 114, 1540, 376), fill=CARD_BG, outline=BORDER, radius=20, width=2)
-    draw.text((88, 134), "1. System Architecture & Data Layer", font=f_h2, fill=NAVY)
+    # Column centers
+    c1, c2, c3, c4 = 200, 560, 920, 1280
+    pw, ph = 240, 62
+    dw, dh = 210, 108
+    cr = 24
 
-    wp_box = (96, 180, 500, 344)
-    draw_round_box(draw, wp_box, fill=AMBER_SOFT, outline=AMBER_BORDER, radius=16, width=2)
-    draw_centered_text(
+    # --- Column 1: Entry & Service Selection ---
+    s1 = draw_terminator(draw, c1, 120, 170, 52, "Start", f_title)
+    p1 = draw_process(draw, c1, 230, pw, ph, "01. Home (/)", "Fetch WPGraphQL okpPageMeta", f_title, f_sub)
+    d1 = draw_decision(draw, c1, 385, dw, dh, "Select Service?", f_title)
+    p2 = draw_process(draw, c1, 550, pw, ph, "02. /carpark", "Select Location & Dates", f_title, f_sub)
+    d2 = draw_decision(draw, c1, 710, dw, dh, "Spaces Available?", f_title)
+    conn_a1 = draw_connector(draw, c1, 875, cr, "A", f_title)
+
+    draw_polyline_arrow(draw, [(c1, s1[3]), (c1, p1[1])])
+    draw_polyline_arrow(draw, [(c1, p1[3]), (c1, d1[1])])
+    draw_polyline_arrow(draw, [(c1, d1[3]), (c1, p2[1])])
+    draw.text((c1 + 10, d1[3] + 12), "Carpark", font=f_label, fill=TEXT)
+
+    draw_polyline_arrow(draw, [(c1, p2[3]), (c1, d2[1])])
+    draw_polyline_arrow(draw, [(c1, d2[3]), (c1, conn_a1[1])])
+    draw.text((c1 + 10, d2[3] + 12), "Yes", font=f_label, fill=TEXT)
+
+    # Loop back: Spaces Available? -> No -> 02. /carpark
+    loop_x1 = c1 + dw // 2 + 34
+    draw_polyline_arrow(draw, [(d2[2], 710), (loop_x1, 710), (loop_x1, 550), (p2[2], 550)])
+    draw.text((d2[2] + 8, 718), "No", font=f_label, fill=TEXT)
+
+    # Branch from Select Service? -> Carrent -> Connector B
+    conn_b1 = draw_connector(draw, c1 + 188, 385, cr, "B", f_title)
+    draw_polyline_arrow(draw, [(d1[2], 385), (conn_b1[0], 385)])
+    draw.text((d1[2] + 10, 360), "Carrent", font=f_label, fill=TEXT)
+
+    # --- Column 2: Carpark Flow (A -> C) ---
+    conn_a2 = draw_connector(draw, c2, 120, cr, "A", f_title)
+    p3 = draw_process(draw, c2, 260, pw, ph, "03. /carpark/spaces", "Select Parking Slots", f_title, f_sub)
+    p4 = draw_process(draw, c2, 410, pw, ph, "04. /carpark/customer", "Driver & Plate Info", f_title, f_sub)
+    p5 = draw_process(draw, c2, 560, pw, ph, "05. /carpark/review", "Review Booking Summary", f_title, f_sub)
+    conn_c1 = draw_connector(draw, c2, 710, cr, "C", f_title)
+
+    draw_polyline_arrow(draw, [(c2, conn_a2[3]), (c2, p3[1])])
+    draw_polyline_arrow(draw, [(c2, p3[3]), (c2, p4[1])])
+    draw_polyline_arrow(draw, [(c2, p4[3]), (c2, p5[1])])
+    draw_polyline_arrow(draw, [(c2, p5[3]), (c2, conn_c1[1])])
+
+    # --- Column 3: Carrent Flow (B -> C) ---
+    conn_b2 = draw_connector(draw, c3, 120, cr, "B", f_title)
+    p6 = draw_process(draw, c3, 250, pw, ph, "06. /carrent", "Search Rental Dates", f_title, f_sub)
+    p7 = draw_process(draw, c3, 390, pw, ph, "07. /carrent/results", "Compare Rental Packages", f_title, f_sub)
+    d3 = draw_decision(draw, c3, 550, dw, dh, "Package Selected?", f_title)
+    p8 = draw_process(draw, c3, 710, pw, ph, "08. /carrent/booking", "Extras & Renter Info", f_title, f_sub)
+    conn_c2 = draw_connector(draw, c3, 875, cr, "C", f_title)
+
+    draw_polyline_arrow(draw, [(c3, conn_b2[3]), (c3, p6[1])])
+    draw_polyline_arrow(draw, [(c3, p6[3]), (c3, p7[1])])
+    draw_polyline_arrow(draw, [(c3, p7[3]), (c3, d3[1])])
+    draw_polyline_arrow(draw, [(c3, d3[3]), (c3, p8[1])])
+    draw.text((c3 + 10, d3[3] + 12), "Yes", font=f_label, fill=TEXT)
+
+    # Loop back: Package Selected? -> No -> 07. /carrent/results
+    loop_x3 = c3 + dw // 2 + 34
+    draw_polyline_arrow(draw, [(d3[2], 550), (loop_x3, 550), (loop_x3, 390), (p7[2], 390)])
+    draw.text((d3[2] + 8, 558), "No", font=f_label, fill=TEXT)
+    draw_polyline_arrow(draw, [(c3, p8[3]), (c3, conn_c2[1])])
+
+    # --- Column 4: Checkout & End (C -> End) ---
+    conn_c3 = draw_connector(draw, c4, 120, cr, "C", f_title)
+    p9 = draw_process(draw, c4, 260, pw, ph, "09. /checkout", "Payment & Order Summary", f_title, f_sub)
+    d4 = draw_decision(draw, c4, 420, dw, dh, "Payment Valid?", f_title)
+    p10 = draw_process(draw, c4, 585, pw, ph, "10. /thank-you", "Booking Confirmed", f_title, f_sub)
+    e1 = draw_terminator(draw, c4, 720, 170, 52, "End", f_title)
+
+    draw_polyline_arrow(draw, [(c4, conn_c3[3]), (c4, p9[1])])
+    draw_polyline_arrow(draw, [(c4, p9[3]), (c4, d4[1])])
+    draw_polyline_arrow(draw, [(c4, d4[3]), (c4, p10[1])])
+    draw.text((c4 + 10, d4[3] + 12), "Yes", font=f_label, fill=TEXT)
+
+    # Loop back: Payment Valid? -> No -> 09. /checkout
+    loop_x4 = c4 + dw // 2 + 34
+    draw_polyline_arrow(draw, [(d4[2], 420), (loop_x4, 420), (loop_x4, 260), (p9[2], 260)])
+    draw.text((d4[2] + 8, 428), "No", font=f_label, fill=TEXT)
+    draw_polyline_arrow(draw, [(c4, p10[3]), (c4, e1[1])])
+
+    # Auth note box at bottom right (matching clean monochrome style)
+    auth_box = draw_process(
         draw,
-        wp_box,
-        [
-            ("WordPress Backend", f_title, NAVY),
-            ("parking-system.local", f_small, AMBER),
-            ("mu-plugins/okpark-page-meta.php", f_body, SLATE_700),
-            ("mu-plugins/fluffy-graphql.php", f_body, SLATE_700),
-            ("WPGraphQL + /wp-json/custom/v1/*", f_small, SLATE_500),
-        ],
+        c4,
+        855,
+        340,
+        74,
+        "Member Auth Flow",
+        "/login -> /register -> /forgot-password -> /profile",
+        f_title,
+        f_sub,
     )
-
-    astro_box = (640, 180, 1110, 344)
-    draw_round_box(draw, astro_box, fill=BLUE_SOFT, outline=BLUE_BORDER, radius=16, width=2)
-    draw_centered_text(
-        draw,
-        astro_box,
-        [
-            ("Astro 5 Frontend (SSG / Islands)", f_title, NAVY),
-            ("src/graphql/catalog.ts + graphql-request", f_body, SLATE_700),
-            ("src/lib/wp/api.ts (WP REST Client)", f_body, SLATE_700),
-            ("BaseLayout.astro + Shared Shells", f_body, SLATE_700),
-            ("Port 4321 -> Static HTML dist/", f_small, BLUE),
-        ],
-    )
-
-    ui_box = (1170, 180, 1504, 344)
-    draw_round_box(draw, ui_box, fill=TEAL_SOFT, outline=TEAL_BORDER, radius=16, width=2)
-    draw_centered_text(
-        draw,
-        ui_box,
-        [
-            ("UI & Interactive Layer", f_title, NAVY),
-            ("Tailwind CSS v4 + Figma Tokens", f_body, SLATE_700),
-            ("React 19 + Radix UI + shadcn/ui", f_body, SLATE_700),
-            ("Lucide Icons + tw-animate-css", f_body, SLATE_700),
-            ("Custom ID + BEM Class per Element", f_small, TEAL),
-        ],
-    )
-
-    draw_arrow(draw, (500, 262), (640, 262), color=BLUE, width=3, label="GraphQL / REST", font=f_badge)
-    draw_arrow(draw, (1110, 262), (1170, 262), color=TEAL, width=3)
-
-    # Section 2: Application Route Flowchart (14 Pages)
-    draw_round_box(draw, (60, 404, 1540, 972), fill=CARD_BG, outline=BORDER, radius=20, width=2)
-    draw.text((88, 424), "2. Application Route Flowchart (14 Pages)", font=f_h2, fill=NAVY)
-
-    # Home Node
-    home_box = (96, 560, 290, 660)
-    draw_round_box(draw, home_box, fill=NAVY, outline=NAVY, radius=16, width=2)
-    draw_centered_text(
-        draw,
-        home_box,
-        [
-            ("01. Home", f_title, "#FFFFFF"),
-            ("/", f_body, "#BFDBFE"),
-            ("index.astro", f_small, "#93C5FD"),
-        ],
-    )
-
-    # Carpark Flow (Row 1)
-    cp_nodes = [
-        ("02. Carpark", "/carpark", "Select Location & Dates"),
-        ("03. Spaces", "/carpark/spaces", "Select Parking Slots"),
-        ("04. Customer", "/carpark/customer", "Driver & Plate Info"),
-        ("05. Review", "/carpark/review", "Confirm Summary"),
-    ]
-    cp_boxes = []
-    start_x = 390
-    for i, (title, route, desc) in enumerate(cp_nodes):
-        x1 = start_x + i * 230
-        box = (x1, 480, x1 + 195, 578)
-        cp_boxes.append(box)
-        draw_round_box(draw, box, fill=BLUE_SOFT, outline=BLUE_BORDER, radius=14, width=2)
-        draw_centered_text(
-            draw,
-            box,
-            [
-                (title, f_title, NAVY),
-                (route, f_body, BLUE),
-                (desc, f_small, SLATE_500),
-            ],
-        )
-        if i > 0:
-            prev = cp_boxes[i - 1]
-            draw_arrow(draw, (prev[2], 529), (box[0], 529), color=BLUE, width=3)
-
-    # Carrent Flow (Row 2)
-    cr_nodes = [
-        ("06. Carrent", "/carrent", "Search Rental Dates"),
-        ("07. Results", "/carrent/results", "Compare Packages"),
-        ("08. Booking", "/carrent/booking", "Extras & Renter Info"),
-    ]
-    cr_boxes = []
-    for i, (title, route, desc) in enumerate(cr_nodes):
-        x1 = start_x + i * 230
-        box = (x1, 646, x1 + 195, 744)
-        cr_boxes.append(box)
-        draw_round_box(draw, box, fill=TEAL_SOFT, outline=TEAL_BORDER, radius=14, width=2)
-        draw_centered_text(
-            draw,
-            box,
-            [
-                (title, f_title, NAVY),
-                (route, f_body, TEAL),
-                (desc, f_small, SLATE_500),
-            ],
-        )
-        if i > 0:
-            prev = cr_boxes[i - 1]
-            draw_arrow(draw, (prev[2], 695), (box[0], 695), color=TEAL, width=3)
-
-    # Arrows from Home to Carpark & Carrent
-    draw.line([(290, 610), (340, 610)], fill=SLATE_500, width=3)
-    draw.line([(340, 529), (340, 695)], fill=SLATE_500, width=3)
-    draw_arrow(draw, (340, 529), (390, 529), color=BLUE, width=3)
-    draw_arrow(draw, (340, 695), (390, 695), color=TEAL, width=3)
-
-    # Checkout & Thank You
-    co_box = (1315, 512, 1504, 608)
-    draw_round_box(draw, co_box, fill=AMBER_SOFT, outline=AMBER_BORDER, radius=14, width=2)
-    draw_centered_text(
-        draw,
-        co_box,
-        [
-            ("09. Checkout", f_title, NAVY),
-            ("/checkout", f_body, AMBER),
-            ("Payment & Summary", f_small, SLATE_500),
-        ],
-    )
-
-    ty_box = (1315, 650, 1504, 746)
-    draw_round_box(draw, ty_box, fill=AMBER_SOFT, outline=AMBER_BORDER, radius=14, width=2)
-    draw_centered_text(
-        draw,
-        ty_box,
-        [
-            ("10. Thank You", f_title, NAVY),
-            ("/thank-you", f_body, AMBER),
-            ("Booking Confirmed", f_small, SLATE_500),
-        ],
-    )
-
-    draw_arrow(draw, (cp_boxes[-1][2], 529), (co_box[0], 550), color=BLUE, width=3)
-    draw.line([(cr_boxes[-1][2], 695), (1292, 695), (1292, 575)], fill=TEAL, width=3)
-    draw_arrow(draw, (1292, 575), (co_box[0], 575), color=TEAL, width=3)
-    draw_arrow(draw, (1410, 608), (1410, 650), color=AMBER, width=3)
-
-    # Auth & Member Row (Row 3)
-    auth_nodes = [
-        ("11. Login", "/login", "Member Sign-in"),
-        ("12. Register", "/register", "Create Account"),
-        ("13. Forgot Password", "/forgot-password", "Reset Credentials"),
-        ("14. Profile", "/profile", "Bookings & Vehicles"),
-    ]
-    auth_boxes = []
-    for i, (title, route, desc) in enumerate(auth_nodes):
-        x1 = 390 + i * 280
-        box = (x1, 824, x1 + 235, 922)
-        auth_boxes.append(box)
-        draw_round_box(draw, box, fill=INDIGO_SOFT, outline=INDIGO_BORDER, radius=14, width=2)
-        draw_centered_text(
-            draw,
-            box,
-            [
-                (title, f_title, NAVY),
-                (route, f_body, INDIGO),
-                (desc, f_small, SLATE_500),
-            ],
-        )
-
-    draw.line([(193, 660), (193, 873)], fill=INDIGO, width=2)
-    draw_arrow(draw, (193, 873), (390, 873), color=INDIGO, width=2, label="Auth", font=f_badge)
-    draw_arrow(draw, (auth_boxes[0][2], 873), (auth_boxes[1][0], 873), color=INDIGO, width=2)
-    draw_arrow(draw, (auth_boxes[1][2], 873), (auth_boxes[2][0], 873), color=INDIGO, width=2)
-    draw_arrow(draw, (auth_boxes[2][2], 873), (auth_boxes[3][0], 873), color=INDIGO, width=2)
+    _ = auth_box
 
     out_path = Path(__file__).resolve().parent.parent / "docs" / "architecture-flowchart.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
