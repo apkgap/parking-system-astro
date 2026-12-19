@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
 	ArrowLeft,
 	ArrowRight,
+	Box,
 	Calendar,
 	Car,
 	Check,
@@ -12,6 +13,7 @@ import {
 	ParkingSquare,
 	X,
 } from 'lucide-react';
+import ParkingLoading from '../../components/parking-3d/ParkingLoading';
 import { wpRest } from '../../lib/wp/api';
 import { getWpConfig } from '../../lib/wp/config';
 import {
@@ -29,6 +31,8 @@ import {
 	type CarparkSessionState,
 } from './carparkSession';
 import './CarparkStep2.css';
+
+const Parking3DView = lazy(() => import('../../components/parking-3d/Parking3DView'));
 
 interface CarparkStep2Props {
 	pageTitle?: string;
@@ -75,7 +79,7 @@ export default function CarparkStep2Island({
 	const [sheetCarIndex, setSheetCarIndex] = useState<number | null>(null);
 	const [selectedAreaId, setSelectedAreaId] = useState<string | null>(null);
 	const [isMobile, setIsMobile] = useState(getIsMobileViewport);
-	const [displayMode, setDisplayMode] = useState<'map' | 'list'>(() =>
+	const [displayMode, setDisplayMode] = useState<'map' | 'list' | '3d'>(() =>
 		getIsMobileViewport() ? 'list' : 'map'
 	);
 	const [checking, setChecking] = useState(true);
@@ -494,6 +498,16 @@ export default function CarparkStep2Island({
 								<List size={17} aria-hidden="true" />
 								รายการ
 							</button>
+							<button
+								id="okp-step2-view-3d"
+								className="okp-step2__view-btn"
+								type="button"
+								aria-pressed={displayMode === '3d'}
+								onClick={() => setDisplayMode('3d')}
+							>
+								<Box size={17} aria-hidden="true" />
+								3D
+							</button>
 						</div>
 					</div>
 
@@ -578,6 +592,19 @@ export default function CarparkStep2Island({
 								กลับไปเปลี่ยนสถานที่
 							</button>
 						</div>
+					) : displayMode === '3d' ? (
+						<Suspense fallback={<ParkingLoading />}>
+							<Parking3DView
+								layout={layout}
+								occupiedSet={occupiedSet}
+								assignedCarBySpaceId={assignedCarBySpaceId}
+								activeCarIndex={activeCarIndex}
+								selectedAreaRowYs={
+									selectedArea ? new Set(selectedArea.rows.map((r) => r.y)) : null
+								}
+								onSelectSpace={handleSelectSpace}
+							/>
+						</Suspense>
 					) : displayMode === 'map' ? (
 						<div id="okp-step2-map-view" className="okp-step2__map-frame">
 							{layout.hasCoords && (
