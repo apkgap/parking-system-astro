@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CarparkWizardNav from '../../components/CarparkWizardNav.astro';
-import BookingSummaryCard from '../../components/BookingSummaryCard.astro';
+import CarparkReviewIsland from '../../features/booking/CarparkReviewIsland';
 import { fetchPageMetaBySlugs } from '../../graphql/catalog';
 
 const meta = await fetchPageMetaBySlugs(['carpark', 'parking', 'parking-booking']);
@@ -20,34 +20,6 @@ const pageTitle = meta.carparkStep4Title?.trim() || 'ตรวจสอบแล
 		</header>
 
 		<CarparkWizardNav activeStep={4} />
-
-		<div id="okp-carpark4-layout" class="okp-carpark__layout grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-			<div id="okp-carpark4-card" class="okp-carpark__card flex flex-col gap-5 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
-				<h2 id="okp-carpark4-review-title" class="okp-carpark__section-title m-0 text-sm font-medium text-foreground">
-					รายละเอียดก่อนชำระเงิน
-				</h2>
-				<div id="okp-carpark4-grid" class="okp-carpark__review-grid grid grid-cols-1 gap-4 rounded-2xl border border-border bg-background p-5 text-xs sm:grid-cols-2">
-					<div id="okp-carpark4-item-loc" class="okp-carpark__review-item">
-						<div class="okp-carpark__review-label text-muted-foreground">สถานที่จอด</div>
-						<div class="okp-carpark__review-val mt-1 font-medium text-foreground">สนามบินสุวรรณภูมิ (BKK)</div>
-					</div>
-					<div id="okp-carpark4-item-slot" class="okp-carpark__review-item">
-						<div class="okp-carpark__review-label text-muted-foreground">ช่องจอดและทะเบียน</div>
-						<div class="okp-carpark__review-val mt-1 font-medium text-foreground">A1 · กข 1234</div>
-					</div>
-				</div>
-
-				<div id="okp-carpark4-actions" class="okp-carpark__actions flex items-center justify-between gap-3 pt-2">
-					<a id="okp-carpark4-back" class="okp-carpark__back-btn inline-flex h-[46px] items-center justify-center rounded-full border border-border bg-background px-6 text-xs font-medium text-foreground no-underline hover:bg-secondary" href="/carpark/customer">
-						← ย้อนกลับ
-					</a>
-					<a id="okp-carpark4-next" class="okp-carpark__next-btn inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-7 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95" href="/checkout">
-						ไปหน้าชำระเงิน →
-					</a>
-				</div>
-			</div>
-
-			<BookingSummaryCard idPrefix="okp-carpark4" ctaText="ยืนยันและชำระเงิน →" ctaHref="/checkout" slotText="A1 · กข 1234" />
-		</div>
+		<CarparkReviewIsland client:only="react" />
 	</section>
 </BaseLayout>

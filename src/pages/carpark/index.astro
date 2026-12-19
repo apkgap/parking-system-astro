@@ -1,96 +1,197 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import CarparkWizardNav from '../../components/CarparkWizardNav.astro';
-import BookingSummaryCard from '../../components/BookingSummaryCard.astro';
-import ParkingBootstrap from '../../features/booking/ParkingBootstrap';
-import { fetchPageMetaBySlugs, HOME_CATALOG_QUERY, type HomeCatalogData } from '../../graphql/catalog';
-import { wpGraphQL } from '../../lib/graphql/client';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import CarparkWizardNav from "../../components/CarparkWizardNav.astro";
+import BookingSummaryCard from "../../components/BookingSummaryCard.astro";
+import {
+	fetchPageMetaBySlugs,
+	HOME_CATALOG_QUERY,
+	type HomeCatalogData,
+} from "../../graphql/catalog";
+import { wpGraphQL } from "../../lib/graphql/client";
 
 const [meta, catalog] = await Promise.all([
-	fetchPageMetaBySlugs(['carpark', 'parking', 'parking-booking']),
+	fetchPageMetaBySlugs(["carpark", "parking", "parking-booking"]),
 	wpGraphQL<HomeCatalogData>(HOME_CATALOG_QUERY),
 ]);
 
-const pageTitle = meta.carparkTitle?.trim() || 'จองที่จอดรถสนามบิน';
+const pageTitle = meta.carparkTitle?.trim() || "จองที่จอดรถสนามบิน";
 const pageSubtitle =
-	meta.carparkSubtitle?.trim() || 'เลือกวันเวลา ประเภทรถ ช่องจอด และกรอกข้อมูลผู้จอง';
+	meta.carparkSubtitle?.trim() ||
+	"เลือกวันเวลา ประเภทรถ ช่องจอด และกรอกข้อมูลผู้จอง";
 const notice24h =
-	meta.carparkNotice24h?.trim() || 'สำหรับการจองล่วงหน้าน้อยกว่า 24 ชม. กรุณาติดต่อผ่าน Line OA';
+	meta.carparkNotice24h?.trim() ||
+	"สำหรับการจองล่วงหน้าน้อยกว่า 24 ชม. กรุณาติดต่อผ่าน Line OA";
 const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 ---
 
 <BaseLayout title={`${pageTitle} — OK Parking`}>
-	<section id="okp-page-carpark-step1" class="okp-page okp-page--carpark-step1 mx-auto box-content max-w-[1200px] px-4 py-12 md:px-6 lg:px-8" data-figma-page="02-carpark-step1">
+	<section
+		id="okp-page-carpark-step1"
+		class="okp-page okp-page--carpark-step1 mx-auto box-content max-w-[1200px] px-4 py-12 md:px-6 lg:px-8"
+		data-figma-page="02-carpark-step1"
+	>
 		<header id="okp-carpark1-header" class="okp-carpark__header mb-7">
-			<div id="okp-carpark1-eyebrow" class="okp-carpark__eyebrow font-mono text-xs font-medium text-[var(--primary-text)]">
+			<div
+				id="okp-carpark1-eyebrow"
+				class="okp-carpark__eyebrow font-mono text-xs font-medium text-[var(--primary-text)]"
+			>
 				STEP 01 · CARPARK RESERVATION
 			</div>
-			<h1 id="okp-carpark1-title" class="okp-carpark__title mt-2 mb-2 text-page-title font-medium text-foreground">
+			<h1
+				id="okp-carpark1-title"
+				class="okp-carpark__title mt-2 mb-2 text-page-title font-medium text-foreground"
+			>
 				{pageTitle}
 			</h1>
-			<p id="okp-carpark1-subtitle" class="okp-carpark__subtitle m-0 text-xs font-normal text-muted-foreground">
+			<p
+				id="okp-carpark1-subtitle"
+				class="okp-carpark__subtitle m-0 text-xs font-normal text-muted-foreground"
+			>
 				{pageSubtitle}
 			</p>
 		</header>
 
 		<CarparkWizardNav activeStep={1} />
 
-		<div id="okp-carpark1-layout" class="okp-carpark__layout grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-			<div id="okp-carpark1-main" class="okp-carpark__main flex flex-col gap-6">
-				<div id="okp-carpark1-card" class="okp-carpark__card rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
-					<h2 id="okp-carpark1-form-title" class="okp-carpark__section-title mt-0 mb-5 text-sm font-medium text-foreground">
+		<div
+			id="okp-carpark1-layout"
+			class="okp-carpark__layout grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
+		>
+			<div
+				id="okp-carpark1-main"
+				class="okp-carpark__main flex flex-col gap-6"
+			>
+				<div
+					id="okp-carpark1-card"
+					class="okp-carpark__card rounded-[var(--radius-card)] border border-border bg-card p-6 xs:p-8"
+				>
+					<h2
+						id="okp-carpark1-form-title"
+						class="okp-carpark__section-title mt-0 mb-5 text-xs font-medium text-foreground"
+					>
 						วันเวลาและรถ
 					</h2>
 
-					<div id="okp-carpark1-fields" class="okp-carpark__fields grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<div id="okp-carpark1-field-in" class="okp-carpark__field flex flex-col gap-1.5">
-							<label id="okp-carpark1-label-in" class="okp-carpark__label text-xs font-medium text-foreground" for="okp-input-date-in">
+					<div
+						id="okp-carpark1-fields"
+						class="okp-carpark__fields grid grid-cols-1 gap-4 xs:grid-cols-2"
+					>
+						<div
+							id="okp-carpark1-field-in"
+							class="okp-carpark__field flex flex-col gap-1.5"
+						>
+							<label
+								id="okp-carpark1-label-in"
+								class="okp-carpark__label text-xs font-medium text-foreground"
+								for="okp-input-date-in"
+							>
 								วันและเวลาเข้า
 							</label>
-							<input id="okp-input-date-in" class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="datetime-local" />
+							<input
+								id="okp-input-date-in"
+								class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
+								type="datetime-local"
+							/>
 						</div>
 
-						<div id="okp-carpark1-field-out" class="okp-carpark__field flex flex-col gap-1.5">
-							<label id="okp-carpark1-label-out" class="okp-carpark__label text-xs font-medium text-foreground" for="okp-input-date-out">
+						<div
+							id="okp-carpark1-field-out"
+							class="okp-carpark__field flex flex-col gap-1.5"
+						>
+							<label
+								id="okp-carpark1-label-out"
+								class="okp-carpark__label text-xs font-medium text-foreground"
+								for="okp-input-date-out"
+							>
 								วันและเวลาออก
 							</label>
-							<input id="okp-input-date-out" class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="datetime-local" />
+							<input
+								id="okp-input-date-out"
+								class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
+								type="datetime-local"
+							/>
 						</div>
 
-						<div id="okp-carpark1-field-airport" class="okp-carpark__field flex flex-col gap-1.5">
-							<label id="okp-carpark1-label-airport" class="okp-carpark__label text-xs font-medium text-foreground" for="okp-input-airport">
+						<div
+							id="okp-carpark1-field-airport"
+							class="okp-carpark__field flex flex-col gap-1.5"
+						>
+							<label
+								id="okp-carpark1-label-airport"
+								class="okp-carpark__label text-xs font-medium text-foreground"
+								for="okp-input-airport"
+							>
 								สนามบิน
 							</label>
-							<select id="okp-input-airport" class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground">
-								<option value="SuvarnabhumiAirport">สนามบินสุวรรณภูมิ (BKK)</option>
-								<option value="DonMueangAirport">สนามบินดอนเมือง (DMK)</option>
+							<select
+								id="okp-input-airport"
+								class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
+							>
+								<option value="SuvarnabhumiAirport">
+									สนามบินสุวรรณภูมิ (BKK)
+								</option>
+								<option value="DonMueangAirport">
+									สนามบินดอนเมือง (DMK)
+								</option>
 							</select>
 						</div>
 
-						<div id="okp-carpark1-field-type" class="okp-carpark__field flex flex-col gap-1.5">
-							<label id="okp-carpark1-label-type" class="okp-carpark__label text-xs font-medium text-foreground" for="okp-input-vehicle-type">
+						<div
+							id="okp-carpark1-field-type"
+							class="okp-carpark__field flex flex-col gap-1.5"
+						>
+							<label
+								id="okp-carpark1-label-type"
+								class="okp-carpark__label text-xs font-medium text-foreground"
+								for="okp-input-vehicle-type"
+							>
 								ประเภทรถ
 							</label>
-							<select id="okp-input-vehicle-type" class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground">
+							<select
+								id="okp-input-vehicle-type"
+								class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
+							>
 								{vehicleTypes.map((vt) => (
-									<option value={vt.databaseId}>{vt.title}</option>
+									<option value={vt.databaseId}>
+										{vt.title}
+									</option>
 								))}
 							</select>
 						</div>
 
-						<div id="okp-carpark1-field-qty" class="okp-carpark__field flex flex-col gap-1.5 sm:col-span-2">
-							<label id="okp-carpark1-label-qty" class="okp-carpark__label text-xs font-medium text-foreground" for="okp-input-qty">
+						<div
+							id="okp-carpark1-field-qty"
+							class="okp-carpark__field flex flex-col gap-1.5 xs:col-span-2"
+						>
+							<label
+								id="okp-carpark1-label-qty"
+								class="okp-carpark__label text-xs font-medium text-foreground"
+								for="okp-input-qty"
+							>
 								จำนวนรถ (คัน)
 							</label>
-							<input id="okp-input-qty" class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="number" min="1" max="10" value="1" />
+							<input
+								id="okp-input-qty"
+								class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
+								type="number"
+								min="1"
+								max="10"
+								value="1"
+							/>
 						</div>
 					</div>
 
-					<div id="okp-carpark1-notice" class="okp-carpark__notice mt-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-normal text-amber-900">
+					<div
+						id="okp-carpark1-notice"
+						class="okp-carpark__notice mt-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-normal text-amber-900"
+					>
 						{notice24h}
 					</div>
 
-					<div id="okp-carpark1-actions" class="okp-carpark__actions mt-6 flex justify-end">
+					<div
+						id="okp-carpark1-actions"
+						class="okp-carpark__actions mt-6 flex justify-end"
+					>
 						<a
 							id="okp-carpark1-next-btn"
 							class="okp-carpark__next-btn inline-flex h-[46px] items-center justify-center rounded-full bg-primary px-7 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95"
@@ -100,13 +201,117 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 						</a>
 					</div>
 				</div>
-
-				<div id="okp-carpark1-live-api" class="okp-carpark__live-api rounded-[var(--radius-card)] border border-border bg-card p-6">
-					<ParkingBootstrap client:only="react" />
-				</div>
 			</div>
 
-			<BookingSummaryCard idPrefix="okp-carpark1" ctaText="เลือกช่องจอด →" ctaHref="/carpark/spaces" />
+			<BookingSummaryCard
+				idPrefix="okp-carpark1"
+				ctaText="เลือกช่องจอด →"
+				ctaHref="/carpark/spaces"
+			/>
 		</div>
 	</section>
+
+	<script is:inline>
+		(function () {
+			const KEY = "okp_carpark_booking_v1";
+			const dateInEl = document.getElementById("okp-input-date-in");
+			const dateOutEl = document.getElementById("okp-input-date-out");
+			const airportEl = document.getElementById("okp-input-airport");
+			const typeEl = document.getElementById("okp-input-vehicle-type");
+			const qtyEl = document.getElementById("okp-input-qty");
+
+			const pad = (n) => String(n).padStart(2, "0");
+			const toLocalInput = (d, hh, mm) =>
+				`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hh}:${mm}`;
+
+			try {
+				const raw = sessionStorage.getItem(KEY);
+				if (raw) {
+					const saved = JSON.parse(raw);
+					if (dateInEl && saved.startDate)
+						dateInEl.value = `${saved.startDate}T${saved.startTime || "09:00"}`;
+					if (dateOutEl && saved.endDate)
+						dateOutEl.value = `${saved.endDate}T${saved.endTime || "18:00"}`;
+					if (airportEl && saved.location)
+						airportEl.value = saved.location;
+					if (typeEl && saved.vehicleTypeId)
+						typeEl.value = saved.vehicleTypeId;
+					if (qtyEl && saved.vehicleCount)
+						qtyEl.value = String(saved.vehicleCount);
+				} else {
+					const s = new Date(Date.now() + 2 * 86400000);
+					const e = new Date(Date.now() + 4 * 86400000);
+					if (dateInEl && !dateInEl.value)
+						dateInEl.value = toLocalInput(s, "09", "00");
+					if (dateOutEl && !dateOutEl.value)
+						dateOutEl.value = toLocalInput(e, "18", "00");
+				}
+			} catch (_) {}
+
+			const persist = () => {
+				try {
+					const existing = JSON.parse(
+						sessionStorage.getItem(KEY) || "{}",
+					);
+					const inVal = (dateInEl && dateInEl.value) || "";
+					const outVal = (dateOutEl && dateOutEl.value) || "";
+					const [startDate, startTime] = inVal.includes("T")
+						? inVal.split("T")
+						: [existing.startDate || "", "09:00"];
+					const [endDate, endTime] = outVal.includes("T")
+						? outVal.split("T")
+						: [existing.endDate || "", "18:00"];
+					const qty = Math.max(
+						1,
+						Math.min(20, Number(qtyEl && qtyEl.value) || 1),
+					);
+					const vtId = (typeEl && typeEl.value) || "";
+					const vtTitle =
+						typeEl &&
+						typeEl.selectedOptions &&
+						typeEl.selectedOptions[0]
+							? typeEl.selectedOptions[0].textContent.trim()
+							: "รถยนต์";
+					const prevSlots = Array.isArray(existing.carSlots)
+						? existing.carSlots
+						: [];
+					const carSlots = Array.from({ length: qty }, (_, idx) => ({
+						carIndex: idx,
+						assignedVehicleType: vtId,
+						otherTypeCar: "",
+						licensePlate:
+							(prevSlots[idx] && prevSlots[idx].licensePlate) ||
+							"",
+						space: (prevSlots[idx] && prevSlots[idx].space) || null,
+					}));
+					sessionStorage.setItem(
+						KEY,
+						JSON.stringify({
+							startDate,
+							startTime: (startTime || "09:00").slice(0, 5),
+							endDate,
+							endTime: (endTime || "18:00").slice(0, 5),
+							location:
+								(airportEl && airportEl.value) ||
+								"SuvarnabhumiAirport",
+							vehicleTypeId: vtId,
+							vehicleTypeTitle: vtTitle,
+							vehicleCount: qty,
+							carSlots,
+						}),
+					);
+				} catch (_) {}
+			};
+
+			["change", "input"].forEach((ev) => {
+				[dateInEl, dateOutEl, airportEl, typeEl, qtyEl].forEach(
+					(el) => el && el.addEventListener(ev, persist),
+				);
+			});
+			const nextBtn = document.getElementById("okp-carpark1-next-btn");
+			const sumBtn = document.getElementById("okp-carpark1-summary-cta");
+			if (nextBtn) nextBtn.addEventListener("click", persist);
+			if (sumBtn) sumBtn.addEventListener("click", persist);
+		})();
+	</script>
 </BaseLayout>

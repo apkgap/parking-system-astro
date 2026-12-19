@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BookingSummaryCard from '../components/BookingSummaryCard.astro';
+import CheckoutIsland from '../features/booking/CheckoutIsland';
 import { fetchPageMetaBySlugs } from '../graphql/catalog';
 
 const meta = await fetchPageMetaBySlugs(['checkout', 'payment']);
@@ -25,41 +25,6 @@ const supportNote =
 			</p>
 		</header>
 
-		<div id="okp-checkout-layout" class="okp-checkout__layout grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-			<div id="okp-checkout-card" class="okp-checkout__card flex flex-col gap-5 rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8">
-				<h2 id="okp-checkout-form-title" class="okp-checkout__section-title m-0 text-sm font-medium text-foreground">
-					ข้อมูลผู้ชำระเงิน
-				</h2>
-
-				<div id="okp-checkout-fields" class="okp-checkout__fields grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<div id="okp-checkout-field-name" class="okp-checkout__field flex flex-col gap-1.5">
-						<label class="okp-checkout__label text-xs font-medium text-foreground" for="okp-co-name">ชื่อผู้จอง</label>
-						<input id="okp-co-name" class="okp-checkout__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="ระบุชื่อ-นามสกุล" />
-					</div>
-					<div id="okp-checkout-field-email" class="okp-checkout__field flex flex-col gap-1.5">
-						<label class="okp-checkout__label text-xs font-medium text-foreground" for="okp-co-email">อีเมล</label>
-						<input id="okp-co-email" class="okp-checkout__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="email" placeholder="name@example.com" />
-					</div>
-					<div id="okp-checkout-field-coupon" class="okp-checkout__field flex flex-col gap-1.5 sm:col-span-2">
-						<label class="okp-checkout__label text-xs font-medium text-foreground" for="okp-co-coupon">รหัสส่วนลด</label>
-						<input id="okp-co-coupon" class="okp-checkout__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground" type="text" placeholder="กรอกโค้ดส่วนลด (ถ้ามี)" />
-					</div>
-				</div>
-
-				<div id="okp-checkout-support" class="okp-checkout__support rounded-xl border border-border bg-background px-4 py-3 text-xs text-muted-foreground">
-					{supportNote}
-				</div>
-
-				<a
-					id="okp-checkout-submit-btn"
-					class="okp-checkout__submit inline-flex h-[46px] w-full items-center justify-center rounded-full bg-primary px-6 text-xs font-medium text-primary-foreground no-underline transition hover:brightness-95"
-					href="/thank-you"
-				>
-					ยืนยันชำระเงิน →
-				</a>
-			</div>
-
-			<BookingSummaryCard idPrefix="okp-checkout" ctaText="ยืนยันชำระเงิน →" ctaHref="/thank-you" />
-		</div>
+		<CheckoutIsland client:only="react" supportNote={supportNote} />
 	</section>
 </BaseLayout>

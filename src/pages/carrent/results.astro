@@ -36,7 +36,12 @@ const packages = catalog.rentalPackages?.nodes ?? [];
 		) : (
 			<div id="okp-carrent-results-grid" class="okp-carrent__results-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
 				{packages.map((pkg) => (
-					<article id={`okp-carrent-pkg-${pkg.databaseId}`} class="okp-carrent__pkg-card flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6">
+					<article
+						id={`okp-carrent-pkg-${pkg.databaseId}`}
+						class="okp-carrent__pkg-card flex flex-col justify-between gap-4 rounded-[var(--radius-card)] border border-border bg-card p-6"
+						data-origin={(pkg.origin || '').toLowerCase()}
+						data-destination={(pkg.destination || '').toLowerCase()}
+					>
 						<div class="okp-carrent__pkg-body">
 							<span class="okp-carrent__pkg-badge inline-flex rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
 								{pkg.carType || 'รถพร้อมคนขับ'}
@@ -63,4 +68,31 @@ const packages = catalog.rentalPackages?.nodes ?? [];
 			</div>
 		)}
 	</section>
+
+	<script is:inline>
+		(function () {
+			const params = new URLSearchParams(window.location.search);
+			const origin = (params.get('origin') || '').trim().toLowerCase();
+			const dest = (params.get('destination') || '').trim().toLowerCase();
+			if (!origin && !dest) return;
+			const cards = document.querySelectorAll('#okp-carrent-results-grid > article');
+			let visible = 0;
+			cards.forEach((card) => {
+				const o = card.getAttribute('data-origin') || '';
+				const d = card.getAttribute('data-destination') || '';
+				const matchOrigin = !origin || o.includes(origin) || origin.includes(o);
+				const matchDest = !dest || d.includes(dest) || dest.includes(d);
+				if (matchOrigin && matchDest) {
+					visible += 1;
+				} else {
+					card.style.display = 'none';
+				}
+			});
+			if (visible === 0) {
+				cards.forEach((card) => {
+					card.style.display = '';
+				});
+			}
+		})();
+	</script>
 </BaseLayout>
