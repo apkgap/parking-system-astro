@@ -17,33 +17,61 @@ const steps = [
 	{steps.map((step) => {
 		const isActive = step.num === activeStep;
 		const isDone = step.num < activeStep;
-		return (
-			<a
-				id={`okp-wizard-step-${step.num}`}
-				class={`okp-wizard-nav__item flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium no-underline transition-colors ${
-					isActive
-						? 'bg-primary text-primary-foreground'
-						: isDone
-							? 'bg-accent text-accent-foreground'
-							: 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-				}`}
-				href={step.href}
-				aria-current={isActive ? 'step' : undefined}
-			>
-				<span
-					id={`okp-wizard-step-num-${step.num}`}
-					class={`okp-wizard-nav__num inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${
-						isActive
-							? 'bg-white/20 text-white'
-							: isDone
-								? 'bg-primary text-white'
-								: 'bg-secondary text-muted-foreground'
-					}`}
+		const itemClass = isActive
+			? 'bg-primary text-primary-foreground'
+			: isDone
+				? 'bg-accent text-accent-foreground hover:brightness-95'
+				: 'cursor-not-allowed text-muted-foreground opacity-60';
+		const numClass = isActive
+			? 'bg-white/20 text-white'
+			: isDone
+				? 'bg-primary text-white'
+				: 'bg-secondary text-muted-foreground';
+
+		if (isDone) {
+			return (
+				<a
+					id={`okp-wizard-step-${step.num}`}
+					class={`okp-wizard-nav__item flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium no-underline transition-colors ${itemClass}`}
+					href={step.href}
 				>
-					{isDone ? '✓' : step.num}
+					<span id={`okp-wizard-step-num-${step.num}`} class={`okp-wizard-nav__num inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${numClass}`}>
+						✓
+					</span>
+					<span id={`okp-wizard-step-label-${step.num}`} class="okp-wizard-nav__label truncate">{step.label}</span>
+				</a>
+			);
+		}
+
+		if (isActive) {
+			return (
+				<div
+					id={`okp-wizard-step-${step.num}`}
+					class={`okp-wizard-nav__item flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium ${itemClass}`}
+					aria-current="step"
+				>
+					<span id={`okp-wizard-step-num-${step.num}`} class={`okp-wizard-nav__num inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${numClass}`}>
+						{step.num}
+					</span>
+					<span id={`okp-wizard-step-label-${step.num}`} class="okp-wizard-nav__label truncate">{step.label}</span>
+				</div>
+			);
+		}
+
+		return (
+			<button
+				id={`okp-wizard-step-${step.num}`}
+				class={`okp-wizard-nav__item flex items-center gap-2.5 rounded-xl border-0 bg-transparent px-3.5 py-2.5 text-left text-xs font-medium ${itemClass}`}
+				type="button"
+				disabled
+				aria-disabled="true"
+				title="กรุณาดำเนินการขั้นตอนก่อนหน้าให้ครบถ้วน"
+			>
+				<span id={`okp-wizard-step-num-${step.num}`} class={`okp-wizard-nav__num inline-flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold ${numClass}`}>
+					{step.num}
 				</span>
 				<span id={`okp-wizard-step-label-${step.num}`} class="okp-wizard-nav__label truncate">{step.label}</span>
-			</a>
+			</button>
 		);
 	})}
 </nav>
