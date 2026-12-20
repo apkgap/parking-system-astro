@@ -22,6 +22,12 @@ const notice24h =
 	meta.carparkNotice24h?.trim() ||
 	"สำหรับการจองล่วงหน้าน้อยกว่า 24 ชม. กรุณาติดต่อผ่าน Line OA";
 const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
+const vehicleTypesJson = JSON.stringify(
+	vehicleTypes.map((vt) => ({
+		id: String(vt.databaseId),
+		title: vt.title,
+	})),
+);
 ---
 
 <BaseLayout title={`${pageTitle} — OK Parking`}>
@@ -63,18 +69,18 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 			>
 				<div
 					id="okp-carpark1-card"
-					class="okp-carpark__card rounded-[var(--radius-card)] border border-border bg-card p-6 xs:p-8"
+					class="okp-carpark__card rounded-[var(--radius-card)] border border-border bg-card p-6 sm:p-8"
 				>
 					<h2
 						id="okp-carpark1-form-title"
-						class="okp-carpark__section-title mt-0 mb-5 text-xs font-medium text-foreground"
+						class="okp-carpark__section-title mt-0 mb-5 text-sm font-medium text-foreground"
 					>
 						วันเวลาและรถ
 					</h2>
 
 					<div
 						id="okp-carpark1-fields"
-						class="okp-carpark__fields grid grid-cols-1 gap-4 xs:grid-cols-2"
+						class="okp-carpark__fields grid grid-cols-1 gap-4 sm:grid-cols-2"
 					>
 						<div
 							id="okp-carpark1-field-in"
@@ -114,7 +120,7 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 
 						<div
 							id="okp-carpark1-field-airport"
-							class="okp-carpark__field flex flex-col gap-1.5"
+							class="okp-carpark__field flex min-w-0 flex-col gap-1.5 sm:col-span-2"
 						>
 							<label
 								id="okp-carpark1-label-airport"
@@ -123,62 +129,58 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 							>
 								สนามบิน
 							</label>
-							<select
-								id="okp-input-airport"
-								class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
-							>
-								<option value="SuvarnabhumiAirport">
-									สนามบินสุวรรณภูมิ (BKK)
-								</option>
-								<option value="DonMueangAirport">
-									สนามบินดอนเมือง (DMK)
-								</option>
-							</select>
-						</div>
-
-						<div
-							id="okp-carpark1-field-type"
-							class="okp-carpark__field flex flex-col gap-1.5"
-						>
-							<label
-								id="okp-carpark1-label-type"
-								class="okp-carpark__label text-xs font-medium text-foreground"
-								for="okp-input-vehicle-type"
-							>
-								ประเภทรถ
-							</label>
-							<select
-								id="okp-input-vehicle-type"
-								class="okp-carpark__select h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
-							>
-								{vehicleTypes.map((vt) => (
-									<option value={vt.databaseId}>
-										{vt.title}
+							<div class="relative w-full min-w-0">
+								<select
+									id="okp-input-airport"
+									class="okp-carpark__select box-border h-11 w-full min-w-0 appearance-none rounded-xl border border-input bg-background pr-10 pl-3.5 text-xs text-foreground"
+								>
+									<option value="SuvarnabhumiAirport">
+										สนามบินสุวรรณภูมิ (BKK)
 									</option>
-								))}
-							</select>
+									<option value="DonMueangAirport">
+										สนามบินดอนเมือง (DMK)
+									</option>
+								</select>
+								<svg
+									class="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									aria-hidden="true"
+								>
+									<path d="m6 9 6 6 6-6"></path>
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					<div
+						id="okp-carpark1-vehicle-repeater"
+						class="mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-background/60 p-4"
+						data-vehicle-types={vehicleTypesJson}
+					>
+						<div id="okp-carpark1-repeater-head" class="flex flex-wrap items-center justify-between gap-2">
+							<span class="text-xs font-medium text-foreground">ประเภทรถและจำนวนรถ</span>
+							<span
+								id="okp-carpark1-total-badge"
+								class="rounded-full bg-accent px-3 py-1 font-mono text-[11px] font-semibold text-[var(--primary-text)]"
+							>
+								รวมทั้งหมด 1 คัน
+							</span>
 						</div>
 
-						<div
-							id="okp-carpark1-field-qty"
-							class="okp-carpark__field flex flex-col gap-1.5 xs:col-span-2"
+						<div id="okp-carpark1-repeater-list" class="flex flex-col gap-3"></div>
+
+						<button
+							id="okp-carpark1-add-vehicle-btn"
+							class="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 bg-transparent px-4 text-xs font-medium text-[var(--primary-text)] transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:self-start"
+							type="button"
 						>
-							<label
-								id="okp-carpark1-label-qty"
-								class="okp-carpark__label text-xs font-medium text-foreground"
-								for="okp-input-qty"
-							>
-								จำนวนรถ (คัน)
-							</label>
-							<input
-								id="okp-input-qty"
-								class="okp-carpark__input h-11 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground"
-								type="number"
-								min="1"
-								max="10"
-								value="1"
-							/>
-						</div>
+							+ เพิ่มประเภทรถ
+						</button>
 					</div>
 
 					<div
@@ -214,15 +216,213 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 	<script is:inline>
 		(function () {
 			const KEY = "okp_carpark_booking_v1";
+			const MAX_TOTAL = 20;
 			const dateInEl = document.getElementById("okp-input-date-in");
 			const dateOutEl = document.getElementById("okp-input-date-out");
 			const airportEl = document.getElementById("okp-input-airport");
-			const typeEl = document.getElementById("okp-input-vehicle-type");
-			const qtyEl = document.getElementById("okp-input-qty");
+			const repeaterEl = document.getElementById("okp-carpark1-vehicle-repeater");
+			const listEl = document.getElementById("okp-carpark1-repeater-list");
+			const totalBadgeEl = document.getElementById("okp-carpark1-total-badge");
+			const addBtn = document.getElementById("okp-carpark1-add-vehicle-btn");
+
+			let vehicleTypes = [];
+			try {
+				vehicleTypes = JSON.parse((repeaterEl && repeaterEl.dataset.vehicleTypes) || "[]");
+			} catch (_) {
+				vehicleTypes = [];
+			}
+
+			let groups = [
+				{
+					vehicleTypeId: (vehicleTypes[0] && vehicleTypes[0].id) || "",
+					vehicleTypeTitle: (vehicleTypes[0] && vehicleTypes[0].title) || "รถยนต์",
+					count: 1,
+				},
+			];
 
 			const pad = (n) => String(n).padStart(2, "0");
 			const toLocalInput = (d, hh, mm) =>
 				`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hh}:${mm}`;
+
+			const getTotal = () =>
+				groups.reduce((sum, g) => sum + Math.max(1, Number(g.count) || 1), 0);
+
+			const findTypeTitle = (id, fallback) => {
+				const found = vehicleTypes.find((vt) => String(vt.id) === String(id));
+				return (found && found.title) || fallback || "รถยนต์";
+			};
+
+			const persist = () => {
+				try {
+					const existing = JSON.parse(sessionStorage.getItem(KEY) || "{}");
+					const inVal = (dateInEl && dateInEl.value) || "";
+					const outVal = (dateOutEl && dateOutEl.value) || "";
+					const [startDate, startTime] = inVal.includes("T")
+						? inVal.split("T")
+						: [existing.startDate || "", "09:00"];
+					const [endDate, endTime] = outVal.includes("T")
+						? outVal.split("T")
+						: [existing.endDate || "", "18:00"];
+
+					const safeGroups = groups.map((g) => ({
+						vehicleTypeId: String(g.vehicleTypeId || ""),
+						vehicleTypeTitle: findTypeTitle(g.vehicleTypeId, g.vehicleTypeTitle),
+						count: Math.max(1, Math.min(MAX_TOTAL, Math.floor(Number(g.count) || 1))),
+					}));
+
+					const prevSlots = Array.isArray(existing.carSlots) ? existing.carSlots : [];
+					const remainingByType = new Map();
+					prevSlots.forEach((slot) => {
+						const k = String((slot && slot.assignedVehicleType) || "");
+						if (!remainingByType.has(k)) remainingByType.set(k, []);
+						remainingByType.get(k).push(slot);
+					});
+
+					const carSlots = [];
+					safeGroups.forEach((g) => {
+						for (let j = 0; j < g.count && carSlots.length < MAX_TOTAL; j++) {
+							const bucket = remainingByType.get(g.vehicleTypeId);
+							const reused = bucket && bucket.length > 0 ? bucket.shift() : null;
+							const prev = reused || (!prevSlots[carSlots.length]?.assignedVehicleType ? prevSlots[carSlots.length] : null);
+							carSlots.push({
+								carIndex: carSlots.length,
+								assignedVehicleType: g.vehicleTypeId,
+								assignedVehicleTypeTitle: g.vehicleTypeTitle,
+								otherTypeCar: (prev && prev.otherTypeCar) || "",
+								licensePlate: (prev && prev.licensePlate) || "",
+								space: (prev && prev.space) || null,
+							});
+						}
+					});
+
+					const summary = safeGroups.map((g) => `${g.vehicleTypeTitle} ×${g.count}`).join(", ");
+					const sumLocEl = document.getElementById("okp-carpark1-val-location");
+					const sumVehEl = document.getElementById("okp-carpark1-val-vehicle");
+					if (sumLocEl) {
+						sumLocEl.textContent =
+							airportEl && airportEl.value === "DonMueangAirport"
+								? "สนามบินดอนเมือง (DMK)"
+								: "สนามบินสุวรรณภูมิ (BKK)";
+					}
+					if (sumVehEl) {
+						sumVehEl.textContent = `${summary || "รถยนต์"} (${carSlots.length} คัน)`;
+					}
+					sessionStorage.setItem(
+						KEY,
+						JSON.stringify({
+							...existing,
+							startDate,
+							startTime: (startTime || "09:00").slice(0, 5),
+							endDate,
+							endTime: (endTime || "18:00").slice(0, 5),
+							location: (airportEl && airportEl.value) || "SuvarnabhumiAirport",
+							vehicleTypeId: (safeGroups[0] && safeGroups[0].vehicleTypeId) || "",
+							vehicleTypeTitle: summary || "รถยนต์",
+							vehicleCount: carSlots.length,
+							vehicleGroups: safeGroups,
+							carSlots,
+						}),
+					);
+				} catch (_) {}
+			};
+
+			const renderRows = () => {
+				if (!listEl) return;
+				listEl.innerHTML = "";
+				const total = getTotal();
+				if (totalBadgeEl) totalBadgeEl.textContent = `รวมทั้งหมด ${total} คัน`;
+				if (addBtn) addBtn.disabled = total >= MAX_TOTAL;
+
+				groups.forEach((group, idx) => {
+					const row = document.createElement("div");
+					row.id = `okp-carpark1-vehicle-row-${idx}`;
+					row.className = "grid grid-cols-1 items-end gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-[minmax(0,1fr)_150px_auto]";
+
+					const typeWrap = document.createElement("div");
+					typeWrap.className = "flex min-w-0 flex-col gap-1.5";
+					const typeLabel = document.createElement("label");
+					typeLabel.className = "text-xs font-medium text-foreground";
+					typeLabel.htmlFor = `okp-input-vehicle-type-${idx}`;
+					typeLabel.textContent = "ประเภทรถ";
+					const selectWrap = document.createElement("div");
+					selectWrap.className = "relative w-full min-w-0";
+					const select = document.createElement("select");
+					select.id = `okp-input-vehicle-type-${idx}`;
+					select.className = "box-border h-11 w-full min-w-0 appearance-none rounded-xl border border-input bg-background pr-10 pl-3.5 text-xs text-foreground";
+					vehicleTypes.forEach((vt) => {
+						const opt = document.createElement("option");
+						opt.value = vt.id;
+						opt.textContent = vt.title;
+						if (String(vt.id) === String(group.vehicleTypeId)) opt.selected = true;
+						select.appendChild(opt);
+					});
+					select.addEventListener("change", () => {
+						groups[idx].vehicleTypeId = select.value;
+						groups[idx].vehicleTypeTitle = findTypeTitle(select.value, "รถยนต์");
+						persist();
+					});
+					const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+					chev.setAttribute("class", "pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground");
+					chev.setAttribute("viewBox", "0 0 24 24");
+					chev.setAttribute("fill", "none");
+					chev.setAttribute("stroke", "currentColor");
+					chev.setAttribute("stroke-width", "2");
+					chev.setAttribute("stroke-linecap", "round");
+					chev.setAttribute("stroke-linejoin", "round");
+					chev.setAttribute("aria-hidden", "true");
+					chev.innerHTML = '<path d="m6 9 6 6 6-6"></path>';
+					selectWrap.appendChild(select);
+					selectWrap.appendChild(chev);
+					typeWrap.appendChild(typeLabel);
+					typeWrap.appendChild(selectWrap);
+
+					const qtyWrap = document.createElement("div");
+					qtyWrap.className = "flex min-w-0 flex-col gap-1.5";
+					const qtyLabel = document.createElement("label");
+					qtyLabel.className = "text-xs font-medium text-foreground";
+					qtyLabel.htmlFor = `okp-input-qty-${idx}`;
+					qtyLabel.textContent = "จำนวนรถ (คัน)";
+					const qtyInput = document.createElement("input");
+					qtyInput.id = `okp-input-qty-${idx}`;
+					qtyInput.className = "box-border h-11 w-full min-w-0 rounded-xl border border-input bg-background px-3.5 text-xs text-foreground";
+					qtyInput.type = "number";
+					qtyInput.min = "1";
+					qtyInput.max = String(MAX_TOTAL);
+					qtyInput.value = String(group.count);
+					qtyInput.addEventListener("input", () => {
+						const otherSum = groups.reduce((s, g, i) => (i === idx ? s : s + g.count), 0);
+						const allowed = Math.max(1, Math.min(MAX_TOTAL - otherSum, Math.floor(Number(qtyInput.value) || 1)));
+						groups[idx].count = allowed;
+						qtyInput.value = String(allowed);
+						const nextTotal = getTotal();
+						if (totalBadgeEl) totalBadgeEl.textContent = `รวมทั้งหมด ${nextTotal} คัน`;
+						if (addBtn) addBtn.disabled = nextTotal >= MAX_TOTAL;
+						persist();
+					});
+					qtyWrap.appendChild(qtyLabel);
+					qtyWrap.appendChild(qtyInput);
+
+					row.appendChild(typeWrap);
+					row.appendChild(qtyWrap);
+
+					if (groups.length > 1) {
+						const removeBtn = document.createElement("button");
+						removeBtn.id = `okp-carpark1-remove-row-${idx}`;
+						removeBtn.type = "button";
+						removeBtn.className = "inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-border bg-background px-3 text-xs font-medium text-muted-foreground transition hover:border-destructive/50 hover:text-destructive sm:w-11 sm:px-0";
+						removeBtn.setAttribute("aria-label", `ลบรายการรถแถวที่ ${idx + 1}`);
+						removeBtn.textContent = "ลบ";
+						removeBtn.addEventListener("click", () => {
+							groups.splice(idx, 1);
+							renderRows();
+							persist();
+						});
+						row.appendChild(removeBtn);
+					}
+
+					listEl.appendChild(row);
+				});
+			};
 
 			try {
 				const raw = sessionStorage.getItem(KEY);
@@ -234,79 +434,48 @@ const vehicleTypes = catalog.vehicleTypes?.nodes ?? [];
 						dateOutEl.value = `${saved.endDate}T${saved.endTime || "18:00"}`;
 					if (airportEl && saved.location)
 						airportEl.value = saved.location;
-					if (typeEl && saved.vehicleTypeId)
-						typeEl.value = saved.vehicleTypeId;
-					if (qtyEl && saved.vehicleCount)
-						qtyEl.value = String(saved.vehicleCount);
+					if (Array.isArray(saved.vehicleGroups) && saved.vehicleGroups.length > 0) {
+						groups = saved.vehicleGroups.map((g) => ({
+							vehicleTypeId: String(g.vehicleTypeId || (vehicleTypes[0] && vehicleTypes[0].id) || ""),
+							vehicleTypeTitle: findTypeTitle(g.vehicleTypeId, g.vehicleTypeTitle),
+							count: Math.max(1, Math.min(MAX_TOTAL, Math.floor(Number(g.count) || 1))),
+						}));
+					} else if (saved.vehicleTypeId || saved.vehicleCount) {
+						groups = [
+							{
+								vehicleTypeId: String(saved.vehicleTypeId || (vehicleTypes[0] && vehicleTypes[0].id) || ""),
+								vehicleTypeTitle: findTypeTitle(saved.vehicleTypeId, saved.vehicleTypeTitle),
+								count: Math.max(1, Math.min(MAX_TOTAL, Math.floor(Number(saved.vehicleCount) || 1))),
+							},
+						];
+					}
 				} else {
 					const s = new Date(Date.now() + 2 * 86400000);
 					const e = new Date(Date.now() + 4 * 86400000);
-					if (dateInEl && !dateInEl.value)
-						dateInEl.value = toLocalInput(s, "09", "00");
-					if (dateOutEl && !dateOutEl.value)
-						dateOutEl.value = toLocalInput(e, "18", "00");
+					if (dateInEl && !dateInEl.value) dateInEl.value = toLocalInput(s, "09", "00");
+					if (dateOutEl && !dateOutEl.value) dateOutEl.value = toLocalInput(e, "18", "00");
 				}
 			} catch (_) {}
 
-			const persist = () => {
-				try {
-					const existing = JSON.parse(
-						sessionStorage.getItem(KEY) || "{}",
-					);
-					const inVal = (dateInEl && dateInEl.value) || "";
-					const outVal = (dateOutEl && dateOutEl.value) || "";
-					const [startDate, startTime] = inVal.includes("T")
-						? inVal.split("T")
-						: [existing.startDate || "", "09:00"];
-					const [endDate, endTime] = outVal.includes("T")
-						? outVal.split("T")
-						: [existing.endDate || "", "18:00"];
-					const qty = Math.max(
-						1,
-						Math.min(20, Number(qtyEl && qtyEl.value) || 1),
-					);
-					const vtId = (typeEl && typeEl.value) || "";
-					const vtTitle =
-						typeEl &&
-						typeEl.selectedOptions &&
-						typeEl.selectedOptions[0]
-							? typeEl.selectedOptions[0].textContent.trim()
-							: "รถยนต์";
-					const prevSlots = Array.isArray(existing.carSlots)
-						? existing.carSlots
-						: [];
-					const carSlots = Array.from({ length: qty }, (_, idx) => ({
-						carIndex: idx,
-						assignedVehicleType: vtId,
-						otherTypeCar: "",
-						licensePlate:
-							(prevSlots[idx] && prevSlots[idx].licensePlate) ||
-							"",
-						space: (prevSlots[idx] && prevSlots[idx].space) || null,
-					}));
-					sessionStorage.setItem(
-						KEY,
-						JSON.stringify({
-							startDate,
-							startTime: (startTime || "09:00").slice(0, 5),
-							endDate,
-							endTime: (endTime || "18:00").slice(0, 5),
-							location:
-								(airportEl && airportEl.value) ||
-								"SuvarnabhumiAirport",
-							vehicleTypeId: vtId,
-							vehicleTypeTitle: vtTitle,
-							vehicleCount: qty,
-							carSlots,
-						}),
-					);
-				} catch (_) {}
-			};
+			renderRows();
+
+			if (addBtn) {
+				addBtn.addEventListener("click", () => {
+					if (getTotal() >= MAX_TOTAL) return;
+					const used = new Set(groups.map((g) => String(g.vehicleTypeId)));
+					const nextType = vehicleTypes.find((vt) => !used.has(String(vt.id))) || vehicleTypes[0];
+					groups.push({
+						vehicleTypeId: (nextType && nextType.id) || "",
+						vehicleTypeTitle: (nextType && nextType.title) || "รถยนต์",
+						count: 1,
+					});
+					renderRows();
+					persist();
+				});
+			}
 
 			["change", "input"].forEach((ev) => {
-				[dateInEl, dateOutEl, airportEl, typeEl, qtyEl].forEach(
-					(el) => el && el.addEventListener(ev, persist),
-				);
+				[dateInEl, dateOutEl, airportEl].forEach((el) => el && el.addEventListener(ev, persist));
 			});
 			const nextBtn = document.getElementById("okp-carpark1-next-btn");
 			const sumBtn = document.getElementById("okp-carpark1-summary-cta");
